@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agriva — Payroll</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ec9a5c833e2bd0b9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#0F3D2A',
+        'brand-forest-active': '#1E523B',
+        'brand-forest-muted': '#94B5A3',
+        'brand-green': '#1A824F',
+        'brand-amber': '#E5A93B',
+        'canvas-sage': '#F4F7F4',
+        'border-hairline': '#E4EAE4',
+        'success': '#00673B',
+        'success-container': '#E6F4EC',
+        'info': '#1B5EC4',
+        'info-container': '#EBF3FE',
+        'warning': '#785200',
+        'warning-container': '#FDF3E3',
+        'chart-purple': '#7C5CFC',
+        'light-primary': '#00673B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A824F',
+        'light-on-primary-container': '#E4FFE8',
+        'light-secondary': '#3B6751',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BBEBCF',
+        'light-on-secondary-container': '#406B55',
+        'light-tertiary': '#785200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#986900',
+        'light-on-tertiary-container': '#FFF7F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFDF3',
+        'light-on-background': '#121E18',
+        'light-surface': '#EFFDF3',
+        'light-surface-dim': '#D0DDD4',
+        'light-surface-bright': '#EFFDF3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7ED',
+        'light-surface-container': '#E3F1E7',
+        'light-surface-container-high': '#DEECE2',
+        'light-surface-container-highest': '#D8E6DC',
+        'light-on-surface': '#121E18',
+        'light-surface-variant': '#DAE6DA',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#55615A',
+        'light-outline-variant': '#BECABE',
+        'light-inverse-surface': '#27332C',
+        'light-inverse-on-surface': '#E6F4EA',
+        'light-inverse-primary': '#7ADA9E',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#7ADA9E',
+        'dark-on-primary': '#00391E',
+        'dark-primary-container': '#1A824F',
+        'dark-on-primary-container': '#E4FFE8',
+        'dark-secondary': '#A2D1B6',
+        'dark-on-secondary': '#083825',
+        'dark-secondary-container': '#26513D',
+        'dark-on-secondary-container': '#94C3A9',
+        'dark-tertiary': '#FABC4C',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#986900',
+        'dark-on-tertiary-container': '#FFF7F0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0A1610',
+        'dark-on-background': '#D8E6DC',
+        'dark-surface': '#0A1610',
+        'dark-surface-dim': '#0A1610',
+        'dark-surface-bright': '#303C35',
+        'dark-surface-container-lowest': '#06100B',
+        'dark-surface-container-low': '#121E18',
+        'dark-surface-container': '#16221C',
+        'dark-surface-container-high': '#212D26',
+        'dark-surface-container-highest': '#2B3731',
+        'dark-on-surface': '#D8E6DC',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BECABE',
+        'dark-outline': '#889489',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#D8E6DC',
+        'dark-inverse-on-surface': '#27332C',
+        'dark-inverse-primary': '#006D3F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '220px',
+        'sidebar-rail': '64px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas-sage text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-sidebar-width lg:shrink-0 bg-brand-forest text-light-on-primary p-gutter-lg min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs"><div class="w-9 h-9 rounded-md bg-light-surface-container-lowest p-0.5 flex items-center justify-center shrink-0 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png"></div><span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary">Agriva</span></a>
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs"><span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">OVERVIEW</span><a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span><span data-design-text-token="body-md" class="font-body text-body-md">Dashboard</span></a></div>
+          <div class="flex flex-col gap-gutter-xs"><span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FINANCE</span><a href="../finance/Finance.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span><span data-design-text-token="body-md" class="font-body text-body-md">Transactions</span></a></div>
+          <div class="flex flex-col gap-gutter-xs"><span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FARM</span><a href="../farm/Farm.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">egg</span><span data-design-text-token="body-md" class="font-body text-body-md">Poultry &amp; Crops</span></a></div>
+          <div class="flex flex-col gap-gutter-xs"><span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">TEAM</span><a href="../team/Team.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span><span data-design-text-token="body-md" class="font-body text-body-md">Personnel</span></a><a href="Payroll.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-brand-forest-active text-light-on-primary"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span><span data-design-text-token="label-lg" class="font-label text-label-lg">Payroll</span></a></div>
+        </nav>
+      </div>
+      <div class="flex flex-col gap-gutter-xs pt-gutter-lg border-t border-brand-forest-active"><a href="../more/More.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span><span data-design-text-token="body-md" class="font-body text-body-md">Help &amp; Support</span></span><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-brand-amber text-brand-forest font-label text-label-sm">Soon</span></a></div>
+    </aside>
+
+    <main class="flex-1 p-gutter-lg lg:p-gutter-xl pb-24 lg:pb-gutter-xl flex flex-col gap-gutter-lg max-w-6xl w-full mx-auto">
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest border border-border-hairline p-0.5 flex items-center justify-center lg:hidden shrink-0 overflow-hidden"><img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png"></div>
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">Payroll</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Salary payments, receipts and monthly disbursements.</p>
+          </div>
+        </div>
+        <button type="button" onclick="openPaySheet()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full lg:rounded bg-brand-green text-light-on-primary hover:bg-light-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg">Record salary</span>
+        </button>
+      </header>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Paid this month</p><p data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums mb-gutter-xs">XAF 1.05M</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 3.0%</span></article>
+        <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Pending</p><p data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums mb-gutter-xs">XAF 150K</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">2 payments</span></article>
+        <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Failed</p><p data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums mb-gutter-xs">1</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-error font-label text-label-sm">retry needed</span></article>
+        <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Employees paid</p><p data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums mb-gutter-xs">12</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">of 14</span></article>
+      </div>
+
+      <section class="bg-light-surface-container-lowest border border-border-hairline rounded-lg overflow-hidden">
+        <div class="px-gutter-lg py-gutter-md border-b border-border-hairline flex flex-wrap items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Salary ledger</h2>
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="filterPay(&#39;all&#39;)" class="px-gutter-md py-1 rounded-full bg-brand-green text-light-on-primary font-body text-body-sm">All</button>
+            <button type="button" onclick="filterPay(&#39;processed&#39;)" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm">Processed</button>
+            <button type="button" onclick="filterPay(&#39;pending&#39;)" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm">Pending</button>
+            <button type="button" onclick="filterPay(&#39;failed&#39;)" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm">Failed</button>
+          </div>
+        </div>
+        <div id="pay-list" class="divide-y divide-border-hairline">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between" data-status="processed"><div><p data-design-text-token="label-lg" class="font-label text-label-lg">Mary Ndzi</p><p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline">SAL-2026-1104</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 120,000</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Processed</span></div></div>
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between" data-status="pending"><div><p data-design-text-token="label-lg" class="font-label text-label-lg">Joel Fon</p><p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline">SAL-2026-1101</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 95,000</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">Pending</span></div></div>
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between" data-status="failed"><div><p data-design-text-token="label-lg" class="font-label text-label-lg">Grace Eto</p><p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline">SAL-2026-1100</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 150,000</p><span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-error font-label text-label-sm">Failed</span></div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-border-hairline px-gutter-sm py-gutter-xs grid grid-cols-5">
+      <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span></a>
+      <a href="../finance/Finance.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span></a>
+      <a href="../farm/Farm.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Farm</span></a>
+      <a href="../team/Team.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-brand-green"><span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">groups</span><span data-design-text-token="label-sm" class="font-label text-label-sm">Team</span></a>
+      <a href="../more/More.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span><span data-design-text-token="label-sm" class="font-label text-label-sm">More</span></a>
+    </nav>
+  </div>
+
+  <div id="pay-sheet" class="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-brand-forest/50 p-0 lg:p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="pay-sheet-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-border-hairline rounded-t-2xl lg:rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="w-10 h-1 rounded-full bg-border-hairline mx-auto lg:hidden"></div>
+      <div class="flex items-center justify-between"><h2 id="pay-sheet-title" class="font-title text-title-md text-light-on-surface">Record salary</h2><button type="button" onclick="closePaySheet()" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-light-outline hover:bg-canvas-sage"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span></button></div>
+      <form id="pay-form" onsubmit="submitPaySheet(event)" class="flex flex-col gap-gutter-md">
+        <div><label for="pay-emp" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Employee</label><input id="pay-emp" type="text" required placeholder="e.g. Paul Tabi" class="w-full px-gutter-md py-gutter-sm rounded-md border border-border-hairline text-body-md"></div>
+        <div><label for="pay-amt" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Salary (XAF)</label><input id="pay-amt" type="number" required min="1" placeholder="110000" class="w-full px-gutter-md py-gutter-sm rounded-md border border-border-hairline text-body-md tabular-nums"></div>
+        <div class="flex items-center justify-end gap-gutter-sm"><button type="button" onclick="closePaySheet()" class="px-gutter-md py-gutter-sm rounded border border-border-hairline font-label text-label-lg text-light-outline">Cancel</button><button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-brand-green text-light-on-primary font-label text-label-lg">Pay salary</button></div>
+      </form>
+    </div>
+  </div>
+  <script>
+    function filterPay(status) {
+      document.querySelectorAll('button[onclick^="filterPay"]').forEach(function (btn) {
+        var active = btn.getAttribute('onclick').indexOf("'" + status + "'") !== -1;
+        btn.className = active
+          ? 'px-gutter-md py-1 rounded-full bg-brand-green text-light-on-primary font-body text-body-sm'
+          : 'px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm';
+      });
+      document.querySelectorAll('#pay-list > div').forEach(function (row) {
+        row.classList.toggle('hidden', status !== 'all' && row.getAttribute('data-status') !== status);
+      });
+    }
+    function openPaySheet() { document.getElementById('pay-sheet').classList.remove('hidden'); }
+    function closePaySheet() { document.getElementById('pay-sheet').classList.add('hidden'); }
+    function submitPaySheet(e) {
+      e.preventDefault();
+      var emp = (document.getElementById('pay-emp').value || '').trim();
+      var amt = parseInt(document.getElementById('pay-amt').value || '0', 10) || 100000;
+      var list = document.getElementById('pay-list');
+      if (list) {
+        var row = document.createElement('div');
+        row.className = 'px-gutter-lg py-gutter-md flex items-center justify-between';
+        row.setAttribute('data-status', 'processed');
+        row.innerHTML = '<div><p class="font-label text-label-lg">' + emp + '</p><p class="font-mono text-mono-sm text-light-outline">SAL-2026-11' + Math.floor(10 + Math.random() * 80) + '</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF ' + amt.toLocaleString() + '</p><span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Processed</span></div>';
+        list.prepend(row);
+      }
+      document.getElementById('pay-form').reset();
+      closePaySheet();
+    }
+  </script>
+
+
+</body></html>

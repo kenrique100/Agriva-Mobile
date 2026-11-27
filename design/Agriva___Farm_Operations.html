@@ -1,0 +1,707 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agriva — Farm Operations</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ec9a5c833e2bd0b9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#0F3D2A',
+        'brand-forest-active': '#1E523B',
+        'brand-forest-muted': '#94B5A3',
+        'brand-green': '#1A824F',
+        'brand-amber': '#E5A93B',
+        'canvas-sage': '#F4F7F4',
+        'border-hairline': '#E4EAE4',
+        'success': '#00673B',
+        'success-container': '#E6F4EC',
+        'info': '#1B5EC4',
+        'info-container': '#EBF3FE',
+        'warning': '#785200',
+        'warning-container': '#FDF3E3',
+        'chart-purple': '#7C5CFC',
+        'light-primary': '#00673B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A824F',
+        'light-on-primary-container': '#E4FFE8',
+        'light-secondary': '#3B6751',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BBEBCF',
+        'light-on-secondary-container': '#406B55',
+        'light-tertiary': '#785200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#986900',
+        'light-on-tertiary-container': '#FFF7F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFDF3',
+        'light-on-background': '#121E18',
+        'light-surface': '#EFFDF3',
+        'light-surface-dim': '#D0DDD4',
+        'light-surface-bright': '#EFFDF3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7ED',
+        'light-surface-container': '#E3F1E7',
+        'light-surface-container-high': '#DEECE2',
+        'light-surface-container-highest': '#D8E6DC',
+        'light-on-surface': '#121E18',
+        'light-surface-variant': '#DAE6DA',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#55615A',
+        'light-outline-variant': '#BECABE',
+        'light-inverse-surface': '#27332C',
+        'light-inverse-on-surface': '#E6F4EA',
+        'light-inverse-primary': '#7ADA9E',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#7ADA9E',
+        'dark-on-primary': '#00391E',
+        'dark-primary-container': '#1A824F',
+        'dark-on-primary-container': '#E4FFE8',
+        'dark-secondary': '#A2D1B6',
+        'dark-on-secondary': '#083825',
+        'dark-secondary-container': '#26513D',
+        'dark-on-secondary-container': '#94C3A9',
+        'dark-tertiary': '#FABC4C',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#986900',
+        'dark-on-tertiary-container': '#FFF7F0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0A1610',
+        'dark-on-background': '#D8E6DC',
+        'dark-surface': '#0A1610',
+        'dark-surface-dim': '#0A1610',
+        'dark-surface-bright': '#303C35',
+        'dark-surface-container-lowest': '#06100B',
+        'dark-surface-container-low': '#121E18',
+        'dark-surface-container': '#16221C',
+        'dark-surface-container-high': '#212D26',
+        'dark-surface-container-highest': '#2B3731',
+        'dark-on-surface': '#D8E6DC',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BECABE',
+        'dark-outline': '#889489',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#D8E6DC',
+        'dark-inverse-on-surface': '#27332C',
+        'dark-inverse-primary': '#006D3F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '220px',
+        'sidebar-rail': '64px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas-sage text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-sidebar-width lg:shrink-0 bg-brand-forest text-light-on-primary p-gutter-lg min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary">Agriva</span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">OVERVIEW</span>
+            <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Dashboard</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FINANCE</span>
+            <a href="../finance/Finance.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Transactions</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FARM</span>
+            <button type="button" onclick="switchFarmModule(&#39;poultry&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-brand-forest-active text-light-on-primary text-left">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">egg</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Poultry</span>
+            </button>
+            <button type="button" onclick="switchFarmModule(&#39;crops&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary text-left">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Crops</span>
+            </button>
+            <button type="button" onclick="switchFarmModule(&#39;fishery&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary text-left">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Fishery</span>
+            </button>
+            <button type="button" onclick="switchFarmModule(&#39;feeding&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary text-left">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">blender</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Feeding</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">TEAM</span>
+            <a href="../team/Team.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Personnel</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs pt-gutter-lg border-t border-brand-forest-active">
+        <a href="../more/More.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Help &amp; Support</span>
+          </span>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-brand-amber text-brand-forest font-label text-label-sm">Soon</span>
+        </a>
+        <a href="../sign-in/SignIn.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-lg lg:p-gutter-xl pb-24 lg:pb-gutter-xl flex flex-col gap-gutter-lg max-w-6xl w-full mx-auto">
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest border border-border-hairline p-0.5 flex items-center justify-center lg:hidden shrink-0 overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+          </div>
+          <div>
+            <h1 id="farm-title" data-design-text-token="headline-lg" class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">Poultry</h1>
+            <p id="farm-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Houses, flocks, egg production, mortality and feed conversion.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;farm-search-bar&#39;).classList.toggle(&#39;hidden&#39;)" aria-label="Search farm records" class="w-9 h-9 rounded-full bg-light-surface-container-lowest border border-border-hairline flex items-center justify-center text-light-on-surface lg:hidden">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          </button>
+          <button type="button" onclick="openFarmSheet()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full lg:rounded bg-brand-green text-light-on-primary hover:bg-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span id="farm-cta" data-design-text-token="label-lg" class="hidden sm:inline font-label text-label-lg">Add batch</span>
+          </button>
+        </div>
+      </header>
+      <div id="farm-search-bar" class="hidden">
+        <input type="search" placeholder="Search batches, houses, ponds or ingredients..." class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+      </div>
+
+      <!-- Module Switcher Tabs -->
+      <div class="flex items-center gap-gutter-lg border-b border-border-hairline overflow-x-auto">
+        <button type="button" onclick="switchFarmModule(&#39;poultry&#39;)" id="ftab-poultry" class="pb-gutter-sm border-b-2 border-brand-green text-light-primary whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Poultry</span>
+        </button>
+        <button type="button" onclick="switchFarmModule(&#39;crops&#39;)" id="ftab-crops" class="pb-gutter-sm border-b-2 border-transparent text-light-outline hover:text-light-on-surface whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Crops</span>
+        </button>
+        <button type="button" onclick="switchFarmModule(&#39;fishery&#39;)" id="ftab-fishery" class="pb-gutter-sm border-b-2 border-transparent text-light-outline hover:text-light-on-surface whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Fishery</span>
+        </button>
+        <button type="button" onclick="switchFarmModule(&#39;feeding&#39;)" id="ftab-feeding" class="pb-gutter-sm border-b-2 border-transparent text-light-outline hover:text-light-on-surface whitespace-nowrap">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Feeding</span>
+        </button>
+      </div>
+
+      <!-- Module 1: Poultry -->
+      <section id="fpanel-poultry" class="flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Live birds</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">5,230</p>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">3 houses</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Egg rate</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">86%</p>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 3.1%</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Mortality (7 d)</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">0.6%</p>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">on target</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Average FCR</p>
+            <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">1.72</p>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↓ 0.04</span>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">House A</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">North block · capacity 2,000</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm mb-gutter-md">
+              <div><span class="block font-body text-body-sm text-light-outline">Birds</span><span class="font-label text-label-lg tabular-nums">1,840</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Batches</span><span class="font-label text-label-lg tabular-nums">1</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Species</span><span class="font-label text-label-lg">Layer</span></div>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">Occupancy</span><span class="font-label text-label-sm tabular-nums">92%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[92%] rounded-full bg-brand-amber"></div></div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">House B</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">South block · capacity 2,200</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm mb-gutter-md">
+              <div><span class="block font-body text-body-sm text-light-outline">Birds</span><span class="font-label text-label-lg tabular-nums">1,900</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Batches</span><span class="font-label text-label-lg tabular-nums">1</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Species</span><span class="font-label text-label-lg">Broiler</span></div>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">Occupancy</span><span class="font-label text-label-sm tabular-nums">86%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[86%] rounded-full bg-brand-green"></div></div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">House C</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">East block · capacity 1,500</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+            </div>
+            <div class="grid grid-cols-3 gap-gutter-sm mb-gutter-md">
+              <div><span class="block font-body text-body-sm text-light-outline">Birds</span><span class="font-label text-label-lg tabular-nums">1,490</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Batches</span><span class="font-label text-label-lg tabular-nums">1</span></div>
+              <div><span class="block font-body text-body-sm text-light-outline">Species</span><span class="font-label text-label-lg">Cockerel</span></div>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">Occupancy</span><span class="font-label text-label-sm tabular-nums">99%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[99%] rounded-full bg-info"></div></div>
+          </article>
+        </div>
+
+        <div class="bg-light-surface-container-lowest border border-border-hairline rounded-lg overflow-hidden">
+          <div class="px-gutter-lg py-gutter-md border-b border-border-hairline flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Batches</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">12 total</span>
+          </div>
+          <div class="divide-y divide-border-hairline">
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between">
+              <div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">B-2026-07</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Layer · House A</p>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">1,840 / 1,900</p>
+                <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+              </div>
+            </div>
+            <div class="px-gutter-lg py-gutter-md flex items-center justify-between">
+              <div>
+                <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">B-2026-08</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Broiler · House B</p>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">1,900 / 1,950</p>
+                <span data-design-text-token="label-sm" class="inline-block px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module 2: Crops -->
+      <section id="fpanel-crops" class="hidden flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Active cycles</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">6</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">2 planted</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Fields</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">9</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">48.5 ha</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Harvested YTD</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">18.4 t</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 9.6%</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Pending uploads</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">3</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">in staging</span>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Maize – Field B</h3>
+                <p class="font-body text-body-sm text-light-outline">Planted 12 Aug · harvest 20 Dec</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Growing</span>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">Growth progress</span><span class="font-label text-label-sm tabular-nums">78%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[78%] rounded-full bg-brand-green"></div></div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Cassava – Field A</h3>
+                <p class="font-body text-body-sm text-light-outline">Planted 02 Sep · harvest 15 Mar</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">Planted</span>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">Growth progress</span><span class="font-label text-label-sm tabular-nums">22%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[22%] rounded-full bg-info"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Module 3: Fishery -->
+      <section id="fpanel-fishery" class="hidden flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Active ponds</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">4</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">1 inactive</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Fish in stock</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">18,400</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 2,000</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Mortality (30 d)</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">2.4%</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-error font-label text-label-sm">↑ 0.6%</span>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <p class="font-body text-body-sm text-light-outline mb-gutter-xs">Avg weight</p>
+            <p class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">312 g</p>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 8%</span>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Pond 1 – Tilapia</h3>
+                <p class="font-body text-body-sm text-light-outline">Mfou site · 800 m² · 1.4 m deep</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">To target weight</span><span class="font-label text-label-sm tabular-nums">68%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[68%] rounded-full bg-info"></div></div>
+          </article>
+
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex items-start justify-between mb-gutter-md">
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Pond 2 – Catfish</h3>
+                <p class="font-body text-body-sm text-light-outline">Mfou site · 600 m² · 1.5 m deep</p>
+              </div>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>
+            </div>
+            <div class="flex justify-between mb-gutter-xs"><span class="font-body text-body-sm text-light-outline">To target weight</span><span class="font-label text-label-sm tabular-nums">82%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[82%] rounded-full bg-info"></div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Module 4: Feeding (with 5 sub-tabs) -->
+      <section id="fpanel-feeding" class="hidden flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button type="button" onclick="switchFeedSub(&#39;ingredients&#39;)" id="fsub-ingredients" class="px-gutter-md py-1 rounded-full bg-brand-green text-light-on-primary font-body text-body-sm whitespace-nowrap">Ingredients</button>
+          <button type="button" onclick="switchFeedSub(&#39;formulations&#39;)" id="fsub-formulations" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm whitespace-nowrap">Formulations</button>
+          <button type="button" onclick="switchFeedSub(&#39;production&#39;)" id="fsub-production" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm whitespace-nowrap">Production</button>
+          <button type="button" onclick="switchFeedSub(&#39;forecasts&#39;)" id="fsub-forecasts" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm whitespace-nowrap">Forecasts</button>
+          <button type="button" onclick="switchFeedSub(&#39;store&#39;)" id="fsub-store" class="px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm whitespace-nowrap">Feed store</button>
+        </div>
+
+        <div id="feed-sub-ingredients" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p class="font-body text-body-sm text-light-outline">Ingredients</p><p class="font-headline text-headline-md tabular-nums">15</p></article>
+            <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p class="font-body text-body-sm text-light-outline">Formulations</p><p class="font-headline text-headline-md tabular-nums">8</p></article>
+            <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p class="font-body text-body-sm text-light-outline">Feed produced</p><p class="font-headline text-headline-md tabular-nums">4,200 kg</p></article>
+            <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg"><p class="font-body text-body-sm text-light-outline">Feed store</p><p class="font-headline text-headline-md tabular-nums">1,850 kg</p></article>
+          </div>
+          <div class="bg-light-surface-container-lowest border border-border-hairline rounded-lg divide-y divide-border-hairline">
+            <div class="px-gutter-lg py-gutter-md flex justify-between"><div><p class="font-label text-label-lg">Soya beans</p><p class="font-body text-body-sm text-light-outline">Local supplier</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 450</p><p class="font-body text-body-sm text-light-outline tabular-nums">320 kg</p></div></div>
+            <div class="px-gutter-lg py-gutter-md flex justify-between"><div><p class="font-label text-label-lg">Fish Meal</p><p class="font-body text-body-sm text-light-outline">Coastal Feeds</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 900</p><p class="font-body text-body-sm text-light-outline tabular-nums">140 kg</p></div></div>
+            <div class="px-gutter-lg py-gutter-md flex justify-between"><div><p class="font-label text-label-lg">Blood Meal</p><p class="font-body text-body-sm text-light-outline">Abattoir Douala</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 700</p><p class="font-body text-body-sm text-light-error tabular-nums">32 kg</p></div></div>
+          </div>
+        </div>
+
+        <div id="feed-sub-formulations" class="hidden bg-light-surface-container-lowest border border-border-hairline rounded-lg divide-y divide-border-hairline">
+          <div class="px-gutter-lg py-gutter-md flex justify-between items-center"><div><p class="font-label text-label-lg">Tilapia grower 35% CP</p><p class="font-body text-body-sm text-light-outline">Tilapia · 18 Nov 2026</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 285,000</p><span class="px-gutter-sm py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">Auto</span></div></div>
+          <div class="px-gutter-lg py-gutter-md flex justify-between items-center"><div><p class="font-label text-label-lg">Broiler starter 22% CP</p><p class="font-body text-body-sm text-light-outline">Broiler · 15 Nov 2026</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">XAF 410,000</p><span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">Manual</span></div></div>
+        </div>
+
+        <div id="feed-sub-production" class="hidden bg-light-surface-container-lowest border border-border-hairline rounded-lg divide-y divide-border-hairline">
+          <div class="px-gutter-lg py-gutter-md flex justify-between"><div><p class="font-label text-label-lg">Tilapia grower 35% CP</p><p class="font-body text-body-sm text-light-outline">18 Nov 2026 · Joel F.</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">500 kg</p><p class="font-body text-body-sm text-light-outline tabular-nums">XAF 285,000</p></div></div>
+          <div class="px-gutter-lg py-gutter-md flex justify-between"><div><p class="font-label text-label-lg">Broiler starter 22% CP</p><p class="font-body text-body-sm text-light-outline">15 Nov 2026 · Joel F.</p></div><div class="text-right"><p class="font-label text-label-lg tabular-nums">800 kg</p><p class="font-body text-body-sm text-light-outline tabular-nums">XAF 410,000</p></div></div>
+        </div>
+
+        <div id="feed-sub-forecasts" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex justify-between mb-gutter-sm"><h3 class="font-title text-title-md">Tilapia – Pond 1</h3><span class="px-gutter-sm py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">Tilapia</span></div>
+            <p class="font-body text-body-sm text-light-outline mb-gutter-md">6,200 fish · Total feed 3.4 t · 142 d</p>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[68%] rounded-full bg-info"></div></div>
+          </article>
+          <article class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+            <div class="flex justify-between mb-gutter-sm"><h3 class="font-title text-title-md">Broilers – House B</h3><span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">Broiler</span></div>
+            <p class="font-body text-body-sm text-light-outline mb-gutter-md">1,900 birds · Total feed 8.0 t · 42 d</p>
+            <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden"><div class="h-full w-[45%] rounded-full bg-brand-amber"></div></div>
+          </article>
+        </div>
+
+        <div id="feed-sub-store" class="hidden bg-light-surface-container-lowest border border-border-hairline rounded-lg divide-y divide-border-hairline">
+          <div class="px-gutter-lg py-gutter-md flex justify-between items-center"><div><p class="font-label text-label-lg">Tilapia grower (24 × 25 kg)</p><p class="font-body text-body-sm text-light-outline">620 kg in store · 62% target</p></div><span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">In stock</span></div>
+          <div class="px-gutter-lg py-gutter-md flex justify-between items-center"><div><p class="font-label text-label-lg">Layer mash (18 × 25 kg)</p><p class="font-body text-body-sm text-light-outline">450 kg in store · 30% target</p></div><span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">Low</span></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-border-hairline px-gutter-sm py-gutter-xs grid grid-cols-5">
+      <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../finance/Finance.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
+      </a>
+      <a href="Farm.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-brand-green">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Farm</span>
+      </a>
+      <a href="../team/Team.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Team</span>
+      </a>
+      <a href="../more/More.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    var farmMeta = {
+      poultry: { title: 'Poultry', sub: 'Houses, flocks, egg production, mortality and feed conversion.', cta: 'Add batch' },
+      crops: { title: 'Crops', sub: 'Fields, crop catalog, growing cycles and harvests.', cta: 'New crop cycle' },
+      fishery: { title: 'Fishery', sub: 'Ponds, stock, mortality, growth samples and treatments.', cta: 'Add pond' },
+      feeding: { title: 'Feeding', sub: 'Ingredients, formulations, production batches and demand forecasts.', cta: 'New formulation' }
+    };
+    function switchFarmModule(mod) {
+      ['poultry', 'crops', 'fishery', 'feeding'].forEach(function (id) {
+        var panel = document.getElementById('fpanel-' + id);
+        var btn = document.getElementById('ftab-' + id);
+        if (panel) panel.classList.toggle('hidden', id !== mod);
+        if (btn) {
+          btn.className = id === mod
+            ? 'pb-gutter-sm border-b-2 border-brand-green text-brand-green whitespace-nowrap'
+            : 'pb-gutter-sm border-b-2 border-transparent text-light-outline hover:text-light-on-surface whitespace-nowrap';
+        }
+      });
+      if (farmMeta[mod]) {
+        document.getElementById('farm-title').textContent = farmMeta[mod].title;
+        document.getElementById('farm-subtitle').textContent = farmMeta[mod].sub;
+        document.getElementById('farm-cta').textContent = farmMeta[mod].cta;
+      }
+    }
+    function switchFeedSub(sub) {
+      ['ingredients', 'formulations', 'production', 'forecasts', 'store'].forEach(function (id) {
+        var p = document.getElementById('feed-sub-' + id);
+        var b = document.getElementById('fsub-' + id);
+        if (p) p.classList.toggle('hidden', id !== sub);
+        if (b) {
+          b.className = id === sub
+            ? 'px-gutter-md py-1 rounded-full bg-brand-green text-light-on-primary font-body text-body-sm whitespace-nowrap'
+            : 'px-gutter-md py-1 rounded-full border border-border-hairline text-light-outline font-body text-body-sm whitespace-nowrap';
+        }
+      });
+    }
+    var hash = (window.location.hash || '').replace('#', '');
+    if (farmMeta[hash]) switchFarmModule(hash);
+
+    var farmSearchInput = document.querySelector('#farm-search-bar input');
+    if (farmSearchInput) {
+      farmSearchInput.addEventListener('input', function () {
+        var q = (this.value || '').toLowerCase();
+        document.querySelectorAll('section[id^="fpanel-"] article, section[id^="fpanel-"] .divide-y > div').forEach(function (el) {
+          var t = (el.textContent || '').toLowerCase();
+          el.classList.toggle('hidden', q && t.indexOf(q) === -1);
+        });
+      });
+    }
+    function openFarmSheet() {
+      var titleEl = document.getElementById('farm-cta');
+      var modalTitle = document.getElementById('farm-sheet-title');
+      if (modalTitle && titleEl) modalTitle.textContent = titleEl.textContent;
+      var sheet = document.getElementById('farm-sheet');
+      if (sheet) sheet.classList.remove('hidden');
+    }
+    function closeFarmSheet() {
+      var sheet = document.getElementById('farm-sheet');
+      if (sheet) sheet.classList.add('hidden');
+    }
+    function submitFarmSheet(e) {
+      e.preventDefault();
+      var name = (document.getElementById('farm-item-name').value || '').trim() || 'New record';
+      var detail = (document.getElementById('farm-item-detail').value || '').trim() || 'Mfou site · Active';
+      var activePanel = document.querySelector('section[id^="fpanel-"]:not(.hidden) .divide-y');
+      if (activePanel) {
+        var row = document.createElement('div');
+        row.className = 'px-gutter-lg py-gutter-md flex items-center justify-between';
+        row.innerHTML =
+          '<div><p class="font-label text-label-lg text-light-on-surface">' + name + '</p><p class="font-body text-body-sm text-light-outline">' + detail + '</p></div>' +
+          '<span class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">Active</span>';
+        activePanel.prepend(row);
+      }
+      document.getElementById('farm-form').reset();
+      closeFarmSheet();
+    }
+  </script>
+
+  <!-- Android Bottom Sheet: New Farm Entry -->
+  <div id="farm-sheet" class="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-brand-forest/50 p-0 lg:p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="farm-sheet-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-border-hairline rounded-t-2xl lg:rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="w-10 h-1 rounded-full bg-border-hairline mx-auto lg:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="farm-sheet-title" class="font-title text-title-md text-light-on-surface">Add batch</h2>
+        <button type="button" onclick="closeFarmSheet()" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-light-outline hover:bg-canvas-sage">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="farm-form" onsubmit="submitFarmSheet(event)" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="farm-item-name" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Name / Reference</label>
+          <input id="farm-item-name" type="text" required placeholder="e.g. B-2026-09 or Pond 3" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline">
+        </div>
+        <div>
+          <label for="farm-item-detail" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Details</label>
+          <input id="farm-item-detail" type="text" required placeholder="e.g. Broiler · House B · 1,500 birds" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button type="button" onclick="closeFarmSheet()" class="px-gutter-md py-gutter-sm rounded border border-border-hairline font-label text-label-lg text-light-outline">Cancel</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-brand-green text-light-on-primary font-label text-label-lg hover:bg-light-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Android Detail Drawer: House / Batch Inspection -->
+  <div id="farm-detail-drawer" class="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-brand-forest/50 p-0 lg:p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="farm-detail-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-border-hairline rounded-t-2xl lg:rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="w-10 h-1 rounded-full bg-border-hairline mx-auto lg:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="farm-detail-title" class="font-title text-title-md text-light-on-surface">House detail</h2>
+        <button type="button" onclick="document.getElementById(&#39;farm-detail-drawer&#39;).classList.add(&#39;hidden&#39;)" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-light-outline hover:bg-canvas-sage">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p id="farm-detail-body" class="font-body text-body-sm text-light-outline"></p>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;farm-detail-drawer&#39;).classList.add(&#39;hidden&#39;)" class="px-gutter-md py-gutter-sm rounded border border-border-hairline font-label text-label-lg text-light-outline">Close</button>
+        <button type="button" onclick="document.getElementById(&#39;farm-detail-drawer&#39;).classList.add(&#39;hidden&#39;); openFarmSheet();" class="px-gutter-lg py-gutter-sm rounded bg-brand-green text-light-on-primary font-label text-label-lg">Log daily update</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('#fpanel-poultry article, #fpanel-poultry .divide-y > div').forEach(function (el) {
+      el.classList.add('cursor-pointer');
+      el.addEventListener('click', function () {
+        var h = el.querySelector('h3, p.font-mono');
+        var sub = el.querySelector('p.text-light-outline');
+        document.getElementById('farm-detail-title').textContent = h ? h.textContent : 'Poultry detail';
+        document.getElementById('farm-detail-body').textContent = sub ? sub.textContent + ' · Egg rate 86% · Mortality 0.6% · FCR 1.72' : 'Active poultry record';
+        document.getElementById('farm-detail-drawer').classList.remove('hidden');
+      });
+    });
+  </script>
+
+
+</body></html>

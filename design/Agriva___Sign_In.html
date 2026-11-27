@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agriva — Sign In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ec9a5c833e2bd0b9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#0F3D2A',
+        'brand-forest-active': '#1E523B',
+        'brand-forest-muted': '#94B5A3',
+        'brand-green': '#1A824F',
+        'brand-amber': '#E5A93B',
+        'canvas-sage': '#F4F7F4',
+        'border-hairline': '#E4EAE4',
+        'success': '#00673B',
+        'success-container': '#E6F4EC',
+        'info': '#1B5EC4',
+        'info-container': '#EBF3FE',
+        'warning': '#785200',
+        'warning-container': '#FDF3E3',
+        'chart-purple': '#7C5CFC',
+        'light-primary': '#00673B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A824F',
+        'light-on-primary-container': '#E4FFE8',
+        'light-secondary': '#3B6751',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BBEBCF',
+        'light-on-secondary-container': '#406B55',
+        'light-tertiary': '#785200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#986900',
+        'light-on-tertiary-container': '#FFF7F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFDF3',
+        'light-on-background': '#121E18',
+        'light-surface': '#EFFDF3',
+        'light-surface-dim': '#D0DDD4',
+        'light-surface-bright': '#EFFDF3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7ED',
+        'light-surface-container': '#E3F1E7',
+        'light-surface-container-high': '#DEECE2',
+        'light-surface-container-highest': '#D8E6DC',
+        'light-on-surface': '#121E18',
+        'light-surface-variant': '#DAE6DA',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#55615A',
+        'light-outline-variant': '#BECABE',
+        'light-inverse-surface': '#27332C',
+        'light-inverse-on-surface': '#E6F4EA',
+        'light-inverse-primary': '#7ADA9E',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#7ADA9E',
+        'dark-on-primary': '#00391E',
+        'dark-primary-container': '#1A824F',
+        'dark-on-primary-container': '#E4FFE8',
+        'dark-secondary': '#A2D1B6',
+        'dark-on-secondary': '#083825',
+        'dark-secondary-container': '#26513D',
+        'dark-on-secondary-container': '#94C3A9',
+        'dark-tertiary': '#FABC4C',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#986900',
+        'dark-on-tertiary-container': '#FFF7F0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0A1610',
+        'dark-on-background': '#D8E6DC',
+        'dark-surface': '#0A1610',
+        'dark-surface-dim': '#0A1610',
+        'dark-surface-bright': '#303C35',
+        'dark-surface-container-lowest': '#06100B',
+        'dark-surface-container-low': '#121E18',
+        'dark-surface-container': '#16221C',
+        'dark-surface-container-high': '#212D26',
+        'dark-surface-container-highest': '#2B3731',
+        'dark-on-surface': '#D8E6DC',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BECABE',
+        'dark-outline': '#889489',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#D8E6DC',
+        'dark-inverse-on-surface': '#27332C',
+        'dark-inverse-primary': '#006D3F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '220px',
+        'sidebar-rail': '64px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas-sage text-light-on-surface font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+    <!-- Desktop Brand Panel -->
+    <aside class="hidden lg:flex flex-col justify-between bg-brand-forest text-light-on-primary p-gutter-xl lg:p-12 min-h-screen">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-md bg-light-surface-container-lowest p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary">Agriva</span>
+      </div>
+
+      <div class="max-w-md flex flex-col gap-gutter-lg">
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-primary text-balance">
+          Run your whole farm from one place.
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary/80 text-pretty">
+          Money, crops, fish, poultry, feed and your team — together in one workspace.
+        </p>
+
+        <ul class="flex flex-col gap-gutter-md pt-gutter-lg">
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-8 h-8 rounded bg-brand-forest-active flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-on-primary" aria-hidden="true">account_balance_wallet</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary">Income, expenses and investments</span>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-8 h-8 rounded bg-brand-forest-active flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-on-primary" aria-hidden="true">eco</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary">Crops, fishery and poultry</span>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-8 h-8 rounded bg-brand-forest-active flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-on-primary" aria-hidden="true">blender</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary">Feed formulation and production</span>
+          </li>
+          <li class="flex items-center gap-gutter-md">
+            <span class="w-8 h-8 rounded bg-brand-forest-active flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-on-primary" aria-hidden="true">groups</span>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary">Personnel, tasks and payroll</span>
+          </li>
+        </ul>
+      </div>
+
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-brand-forest-muted">
+        Agriva Farm Workspace · XAF
+      </p>
+    </aside>
+
+    <!-- Auth Form Area -->
+    <main class="flex flex-col items-center justify-center px-gutter-lg py-gutter-xl min-h-screen">
+      <!-- Mobile / Tablet Logo -->
+      <div class="flex lg:hidden items-center gap-gutter-sm mb-gutter-xl">
+        <div class="w-10 h-10 rounded-md bg-light-surface-container-lowest border border-border-hairline p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+        </div>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Agriva</span>
+      </div>
+
+      <!-- View 1: Sign in -->
+      <section id="auth-signin" class="w-full max-w-sm bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-xl shadow-sm">
+        <header class="mb-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-xs">Welcome back</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Sign in to manage your farm.</p>
+        </header>
+
+        <form onsubmit="event.preventDefault(); window.location.href=&#39;../dashboard/Dashboard.html&#39;;" class="flex flex-col gap-gutter-lg">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Email or username</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input type="text" placeholder="you@farm.com or username" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+              <button type="button" onclick="showAuthView(&#39;forgot&#39;)" class="text-body-sm font-medium text-brand-green hover:underline">
+                <span data-design-text-token="body-sm">Forgot password?</span>
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="signin-pwd" type="password" placeholder="Enter your password" required class="w-full pl-9 pr-9 py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+              <button type="button" onclick="togglePwd(&#39;signin-pwd&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full py-gutter-sm px-gutter-lg rounded bg-brand-green text-light-on-primary hover:bg-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in</span>
+          </button>
+        </form>
+
+        <p class="mt-gutter-lg text-center font-body text-body-sm text-light-outline">
+          <span data-design-text-token="body-sm">New to Agriva?</span>
+          <button type="button" onclick="showAuthView(&#39;signup&#39;)" class="font-medium text-brand-green hover:underline ml-1">
+            <span data-design-text-token="body-sm">Create a farm account</span>
+          </button>
+        </p>
+      </section>
+
+      <!-- View 2: Create Account -->
+      <section id="auth-signup" class="hidden w-full max-w-sm bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-xl shadow-sm">
+        <header class="mb-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-xs">Create your farm account</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">You will be the master user and can invite your team later.</p>
+        </header>
+
+        <form onsubmit="event.preventDefault(); window.location.href=&#39;../dashboard/Dashboard.html&#39;;" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Full name</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">person</span>
+              <input type="text" placeholder="Your name" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Username</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">alternate_email</span>
+              <input type="text" placeholder="Letters, numbers, . _ -" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" placeholder="you@farm.com" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Farm name</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">eco</span>
+              <input type="text" placeholder="e.g. Mfou Integrated Farm" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="signup-pwd" type="password" placeholder="At least 12 characters" required class="w-full pl-9 pr-9 py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+              <button type="button" onclick="togglePwd(&#39;signup-pwd&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <button type="submit" class="w-full mt-gutter-xs py-gutter-sm px-gutter-lg rounded bg-brand-green text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Create account</span>
+          </button>
+        </form>
+
+        <p class="mt-gutter-lg text-center font-body text-body-sm text-light-outline">
+          <span data-design-text-token="body-sm">Already have an account?</span>
+          <button type="button" onclick="showAuthView(&#39;signin&#39;)" class="font-medium text-brand-green hover:underline ml-1">
+            <span data-design-text-token="body-sm">Sign in</span>
+          </button>
+        </p>
+      </section>
+
+      <!-- View 3: Forgot Password -->
+      <section id="auth-forgot" class="hidden w-full max-w-sm bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-xl shadow-sm">
+        <header class="mb-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-xs">Forgot your password?</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Enter your email and we will send you a reset link.</p>
+        </header>
+
+        <form onsubmit="event.preventDefault(); showAuthView(&#39;reset&#39;);" class="flex flex-col gap-gutter-lg">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Email</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+              <input type="email" placeholder="you@farm.com" required class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+            </div>
+          </label>
+
+          <button type="submit" class="w-full py-gutter-sm px-gutter-lg rounded bg-brand-green text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Send reset link</span>
+          </button>
+        </form>
+
+        <p class="mt-gutter-lg text-center font-body text-body-sm text-light-outline">
+          <span data-design-text-token="body-sm">Remembered it?</span>
+          <button type="button" onclick="showAuthView(&#39;signin&#39;)" class="font-medium text-brand-green hover:underline ml-1">
+            <span data-design-text-token="body-sm">Back to sign in</span>
+          </button>
+        </p>
+      </section>
+
+      <!-- View 4: Reset Password -->
+      <section id="auth-reset" class="hidden w-full max-w-sm bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-xl shadow-sm">
+        <header class="mb-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-xs">Set a new password</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Choose a new password for your account.</p>
+        </header>
+
+        <form onsubmit="event.preventDefault(); showAuthView(&#39;signin&#39;);" class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">New password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="reset-pwd-1" type="password" placeholder="At least 12 characters" required class="w-full pl-9 pr-9 py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+              <button type="button" onclick="togglePwd(&#39;reset-pwd-1&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Confirm password</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">lock</span>
+              <input id="reset-pwd-2" type="password" placeholder="Repeat the new password" required class="w-full pl-9 pr-9 py-gutter-sm rounded bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+              <button type="button" onclick="togglePwd(&#39;reset-pwd-2&#39;)" aria-label="Toggle password visibility" class="absolute right-3 text-light-outline hover:text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">
+            Use at least 12 characters. The reset link expires after a short time.
+          </p>
+
+          <button type="submit" class="w-full py-gutter-sm px-gutter-lg rounded bg-brand-green text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset password</span>
+          </button>
+        </form>
+
+        <p class="mt-gutter-lg text-center font-body text-body-sm text-light-outline">
+          <span data-design-text-token="body-sm">Need a new link?</span>
+          <button type="button" onclick="showAuthView(&#39;forgot&#39;)" class="font-medium text-brand-green hover:underline ml-1">
+            <span data-design-text-token="body-sm">Request again</span>
+          </button>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function showAuthView(view) {
+      ['signin', 'signup', 'forgot', 'reset'].forEach(function (id) {
+        var el = document.getElementById('auth-' + id);
+        if (el) el.classList.toggle('hidden', id !== view);
+      });
+    }
+    function togglePwd(inputId) {
+      var el = document.getElementById(inputId);
+      if (el) el.type = el.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+
+
+</body></html>

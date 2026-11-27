@@ -1,0 +1,6 @@
+{
+  "name": "Agriva",
+  "description": "Run your whole farm from one place — finance, poultry, crops, fishery, feeding and team.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

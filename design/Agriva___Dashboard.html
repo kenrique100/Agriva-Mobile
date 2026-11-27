@@ -1,0 +1,679 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agriva — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ec9a5c833e2bd0b9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-forest': '#0F3D2A',
+        'brand-forest-active': '#1E523B',
+        'brand-forest-muted': '#94B5A3',
+        'brand-green': '#1A824F',
+        'brand-amber': '#E5A93B',
+        'canvas-sage': '#F4F7F4',
+        'border-hairline': '#E4EAE4',
+        'success': '#00673B',
+        'success-container': '#E6F4EC',
+        'info': '#1B5EC4',
+        'info-container': '#EBF3FE',
+        'warning': '#785200',
+        'warning-container': '#FDF3E3',
+        'chart-purple': '#7C5CFC',
+        'light-primary': '#00673B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A824F',
+        'light-on-primary-container': '#E4FFE8',
+        'light-secondary': '#3B6751',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BBEBCF',
+        'light-on-secondary-container': '#406B55',
+        'light-tertiary': '#785200',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#986900',
+        'light-on-tertiary-container': '#FFF7F0',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#EFFDF3',
+        'light-on-background': '#121E18',
+        'light-surface': '#EFFDF3',
+        'light-surface-dim': '#D0DDD4',
+        'light-surface-bright': '#EFFDF3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E9F7ED',
+        'light-surface-container': '#E3F1E7',
+        'light-surface-container-high': '#DEECE2',
+        'light-surface-container-highest': '#D8E6DC',
+        'light-on-surface': '#121E18',
+        'light-surface-variant': '#DAE6DA',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#55615A',
+        'light-outline-variant': '#BECABE',
+        'light-inverse-surface': '#27332C',
+        'light-inverse-on-surface': '#E6F4EA',
+        'light-inverse-primary': '#7ADA9E',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#7ADA9E',
+        'dark-on-primary': '#00391E',
+        'dark-primary-container': '#1A824F',
+        'dark-on-primary-container': '#E4FFE8',
+        'dark-secondary': '#A2D1B6',
+        'dark-on-secondary': '#083825',
+        'dark-secondary-container': '#26513D',
+        'dark-on-secondary-container': '#94C3A9',
+        'dark-tertiary': '#FABC4C',
+        'dark-on-tertiary': '#432C00',
+        'dark-tertiary-container': '#986900',
+        'dark-on-tertiary-container': '#FFF7F0',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0A1610',
+        'dark-on-background': '#D8E6DC',
+        'dark-surface': '#0A1610',
+        'dark-surface-dim': '#0A1610',
+        'dark-surface-bright': '#303C35',
+        'dark-surface-container-lowest': '#06100B',
+        'dark-surface-container-low': '#121E18',
+        'dark-surface-container': '#16221C',
+        'dark-surface-container-high': '#212D26',
+        'dark-surface-container-highest': '#2B3731',
+        'dark-on-surface': '#D8E6DC',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BECABE',
+        'dark-outline': '#889489',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#D8E6DC',
+        'dark-inverse-on-surface': '#27332C',
+        'dark-inverse-primary': '#006D3F',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '220px',
+        'sidebar-rail': '64px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas-sage text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-sidebar-width lg:shrink-0 bg-brand-forest text-light-on-primary p-gutter-lg min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest p-0.5 flex items-center justify-center shrink-0 overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-primary">Agriva</span>
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">OVERVIEW</span>
+            <a href="Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-brand-forest-active text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FINANCE</span>
+            <a href="../finance/Finance.html#transactions" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Transactions</span>
+            </a>
+            <a href="../finance/Finance.html#income" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Income</span>
+            </a>
+            <a href="../finance/Finance.html#expenses" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_down</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Expenses</span>
+            </a>
+            <a href="../finance/Finance.html#investments" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">work</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Investments</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">FARM</span>
+            <a href="../farm/Farm.html#crops" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Crops</span>
+            </a>
+            <a href="../farm/Farm.html#fishery" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">water</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Fishery</span>
+            </a>
+            <a href="../farm/Farm.html#poultry" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">egg</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Poultry</span>
+            </a>
+            <a href="../farm/Farm.html#feeding" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">blender</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Feeding</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm uppercase text-brand-forest-muted">TEAM</span>
+            <a href="../team/Team.html#personnel" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Personnel</span>
+            </a>
+            <a href="../team/Team.html#payroll" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Payroll</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs pt-gutter-lg border-t border-brand-forest-active">
+        <a href="../more/More.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md">Help &amp; Support</span>
+          </span>
+          <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-brand-amber text-brand-forest font-label text-label-sm">Soon</span>
+        </a>
+        <a href="../sign-in/SignIn.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-primary/80 hover:bg-brand-forest-active/60 hover:text-light-on-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-gutter-lg lg:p-gutter-xl pb-24 lg:pb-gutter-xl flex flex-col gap-gutter-lg max-w-6xl w-full mx-auto">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded-md bg-light-surface-container-lowest border border-border-hairline p-0.5 flex items-center justify-center lg:hidden shrink-0 overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDVy4m2cyXO033oK1R31Yv3Mcr0U6ULBT9RNMhJt-aLL8XFMqxGE0Rxjn11QTsm66WUCEtAEbhRA-A0tDNBEuRfYVrLNzRhYfNAwgB2fiSvfjOfcrtqfyCmZz-J6bqby8agVb25MZTTjKYDXroPznj9TIvCE5jJLd5vc7Y2KO-U8bu_stjUaHRGk0ydciTNRLYaHDVKz9cBGtlqw07-3jInSA4L9CbFo7tnyUYEKk0DdANeY78cMHvQBw" alt="Agriva logo" class="w-full h-full object-contain" data-stitch-original-src="4b70d37d4a17ca75===../../uploads/agritech-a-emblem-with-sun-and-fields-6a9b84.png">
+          </div>
+          <div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline lg:hidden">Good morning,</p>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-md lg:text-headline-lg text-light-on-surface">
+              <span class="lg:hidden">Kenrique</span>
+              <span class="hidden lg:inline">Dashboard</span>
+            </h1>
+            <p data-design-text-token="body-sm" class="hidden lg:block font-body text-body-sm text-light-outline">Monitor your farm&#39;s finances, operations and team.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="hidden lg:flex items-center relative">
+            <span class="material-symbols-outlined text-[16px] text-light-outline absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search..." class="w-56 pl-9 pr-gutter-md py-gutter-xs rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline focus:border-brand-green focus:ring-1 focus:ring-brand-green">
+          </div>
+          <a href="../more/More.html" aria-label="Notifications" class="lg:hidden w-9 h-9 rounded-full bg-light-surface-container-lowest border border-border-hairline flex items-center justify-center text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          </a>
+          <a href="../finance/Finance.html#income" class="hidden lg:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-border-hairline text-light-on-surface hover:bg-canvas-sage">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">New income</span>
+          </a>
+          <a href="../finance/Finance.html#expenses" class="hidden lg:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-brand-green text-light-on-primary hover:bg-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">New expense</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Workspace Mode Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <span data-design-text-token="title-md" class="hidden lg:inline font-title text-title-md text-light-on-surface">Welcome back, Kenrique!</span>
+          <div class="inline-flex items-center p-1 rounded bg-light-surface-container-lowest border border-border-hairline">
+            <button type="button" onclick="setScope(&#39;personal&#39;)" id="scope-personal" class="px-gutter-md py-1 rounded text-light-outline hover:text-light-on-surface">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium">Personal</span>
+            </button>
+            <button type="button" onclick="setScope(&#39;farm&#39;)" id="scope-farm" class="px-gutter-md py-1 rounded bg-brand-green text-light-on-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm font-medium">Farm</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Balance + KPI Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Farm Balance Hero Card (First on Mobile, Right Column on Desktop) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-4 lg:order-2 bg-brand-forest text-light-on-primary rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary/80">Farm balance</h2>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-brand-forest-active text-light-on-primary font-label text-label-sm">XAF</span>
+          </header>
+          <div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary/70 mb-gutter-xs">Net position</p>
+            <p id="hero-balance" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-primary tabular-nums mb-gutter-md">XAF 1,583,000</p>
+            <div class="flex items-center gap-gutter-xl">
+              <div>
+                <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-primary/70">Net gain</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-primary tabular-nums">XAF 1.58M</span>
+              </div>
+              <div>
+                <span data-design-text-token="body-sm" class="block font-body text-body-sm text-light-on-primary/70">Investments</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-primary tabular-nums">XAF 4.82M</span>
+              </div>
+            </div>
+          </div>
+          <footer>
+            <button type="button" onclick="openTxSheet()" class="w-full inline-flex items-center justify-center gap-gutter-sm py-gutter-sm px-gutter-lg rounded bg-brand-amber text-brand-forest hover:opacity-95 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Add transaction</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Quick Actions Row (Mobile Only) -->
+        <div class="grid grid-cols-4 gap-gutter-sm lg:hidden">
+          <a href="../finance/Finance.html#income" class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline">
+            <span class="material-symbols-outlined text-[18px] text-brand-green" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-center">New income</span>
+          </a>
+          <a href="../finance/Finance.html#expenses" class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline">
+            <span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">trending_down</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-center">New expense</span>
+          </a>
+          <a href="../farm/Farm.html#poultry" class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline">
+            <span class="material-symbols-outlined text-[18px] text-info" aria-hidden="true">egg</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-center">Poultry</span>
+          </a>
+          <a href="../farm/Farm.html#feeding" class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline">
+            <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">blender</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-center">Feeding</span>
+          </a>
+        </div>
+
+        <!-- KPIs + Chart Column -->
+        <div class="lg:col-span-8 lg:order-1 flex flex-col gap-gutter-lg">
+          <div class="grid grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Total income</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">XAF 2.25M</p>
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">↑ 11.9%</span>
+                <span data-design-text-token="body-sm" class="hidden sm:inline font-body text-body-sm text-light-outline">vs last month</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Total expenses</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">XAF 667K</p>
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-error font-label text-label-sm">↑ 4.2%</span>
+                <span data-design-text-token="body-sm" class="hidden sm:inline font-body text-body-sm text-light-outline">vs last month</span>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-2 lg:col-span-1 bg-light-surface-container-lowest border border-border-hairline rounded-md p-gutter-lg">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline mb-gutter-xs">Investments</p>
+              <p data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums mb-gutter-xs">XAF 4.82M</p>
+              <div class="flex items-center gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-canvas-sage text-light-outline font-label text-label-sm">3 active</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">of 5 total</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Income vs Expenses Chart Card -->
+          <section class="bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-lg">
+            <header class="flex items-center justify-between mb-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Income vs expenses</h2>
+              <span data-design-text-token="body-sm" class="px-gutter-sm py-1 rounded border border-border-hairline font-body text-body-sm text-light-outline">Monthly view</span>
+            </header>
+            <div class="flex items-center gap-gutter-lg mb-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-outline">
+                <span class="w-2 h-2 rounded-full bg-brand-green"></span>
+                <span data-design-text-token="body-sm">Income</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs font-body text-body-sm text-light-outline">
+                <span class="w-2 h-2 rounded-full bg-light-error"></span>
+                <span data-design-text-token="body-sm">Expenses</span>
+              </span>
+            </div>
+            <svg viewBox="0 0 600 170" class="w-full h-40 overflow-visible" aria-label="Income versus expenses monthly chart">
+              <line x1="0" y1="30" x2="600" y2="30" stroke="#E4EAE4" stroke-dasharray="3 3"></line>
+              <line x1="0" y1="80" x2="600" y2="80" stroke="#E4EAE4" stroke-dasharray="3 3"></line>
+              <line x1="0" y1="130" x2="600" y2="130" stroke="#E4EAE4"></line>
+              <path d="M 10 115 Q 60 80 110 95 T 210 85 T 310 65 T 410 55 T 510 42 T 590 48" fill="none" stroke="#1A824F" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M 10 118 Q 60 125 110 120 T 210 112 T 310 118 T 410 108 T 510 114 T 590 112" fill="none" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="465" cy="40" r="4" fill="#FFFFFF" stroke="#1A824F" stroke-width="2.5"></circle>
+            </svg>
+            <div class="flex justify-between font-body text-body-sm text-light-outline pt-gutter-xs">
+              <span data-design-text-token="body-sm">Jan</span>
+              <span data-design-text-token="body-sm">Mar</span>
+              <span data-design-text-token="body-sm">May</span>
+              <span data-design-text-token="body-sm">Jul</span>
+              <span data-design-text-token="body-sm">Sep</span>
+              <span data-design-text-token="body-sm">Nov</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Bottom Grid: Team Productivity, Farm Operations, Recent Transactions -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
+        <!-- Team Productivity -->
+        <section class="bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Team productivity</h2>
+            <a href="../team/Team.html" class="font-label text-label-lg text-brand-green hover:underline">
+              <span data-design-text-token="label-lg">Personnel &gt;</span>
+            </a>
+          </header>
+          <div class="flex flex-col gap-gutter-md">
+            <div>
+              <div class="flex justify-between mb-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Mary Ndzi · Poultry</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline tabular-nums">142 / 160 h</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden">
+                <div class="h-full w-[89%] rounded-full bg-brand-green"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Paul Tabi · Crops</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline tabular-nums">128 / 160 h</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden">
+                <div class="h-full w-[80%] rounded-full bg-brand-amber"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Aisha Bello · Fishery</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline tabular-nums">96 / 160 h</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden">
+                <div class="h-full w-[60%] rounded-full bg-info"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between mb-gutter-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Joel Fon · Feeding</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline tabular-nums">61 / 160 h</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-canvas-sage overflow-hidden">
+                <div class="h-full w-[38%] rounded-full bg-light-error"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Farm Operations -->
+        <section class="bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Farm operations</h2>
+          </header>
+          <div class="flex flex-col gap-gutter-sm">
+            <a href="../farm/Farm.html#crops" class="flex items-center justify-between p-gutter-sm rounded bg-canvas-sage/60 hover:bg-canvas-sage">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-7 h-7 rounded bg-success-container text-success flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">spa</span>
+                </span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Crop cycles</span>
+              </span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-success-container text-success font-label text-label-sm">6 growing</span>
+            </a>
+            <a href="../farm/Farm.html#fishery" class="flex items-center justify-between p-gutter-sm rounded bg-canvas-sage/60 hover:bg-canvas-sage">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-7 h-7 rounded bg-info-container text-info flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">water</span>
+                </span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Fish ponds</span>
+              </span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-info-container text-info font-label text-label-sm">4 stocked</span>
+            </a>
+            <a href="../farm/Farm.html#poultry" class="flex items-center justify-between p-gutter-sm rounded bg-canvas-sage/60 hover:bg-canvas-sage">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-7 h-7 rounded bg-warning-container text-warning flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">egg</span>
+                </span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Poultry batches</span>
+              </span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-warning font-label text-label-sm">3 active</span>
+            </a>
+            <a href="../farm/Farm.html#feeding" class="flex items-center justify-between p-gutter-sm rounded bg-canvas-sage/60 hover:bg-canvas-sage">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="w-7 h-7 rounded bg-light-surface-container-lowest border border-border-hairline text-light-outline flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">blender</span>
+                </span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Feed formulations</span>
+              </span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-light-surface-container-lowest border border-border-hairline text-light-outline font-label text-label-sm">8 recipes</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Recent Transactions -->
+        <section class="bg-light-surface-container-lowest border border-border-hairline rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Recent transactions</h2>
+            <a href="../finance/Finance.html" class="font-label text-label-lg text-brand-green hover:underline">
+              <span data-design-text-token="label-lg">View all &gt;</span>
+            </a>
+          </header>
+          <div class="flex flex-col divide-y divide-border-hairline">
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded bg-success-container text-success flex items-center justify-center font-mono text-mono-sm">TX</span>
+                <div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">TX-2026-0148</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Maize sale · Mary N.</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-success tabular-nums">+XAF 420,000</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Posted</p>
+              </div>
+            </div>
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded bg-light-error-container text-light-error flex items-center justify-center font-mono text-mono-sm">TX</span>
+                <div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">TX-2026-0147</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Fertilizer · Paul T.</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-error tabular-nums">-XAF 128,500</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Posted</p>
+              </div>
+            </div>
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-8 h-8 rounded bg-success-container text-success flex items-center justify-center font-mono text-mono-sm">TX</span>
+                <div>
+                  <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">TX-2026-0146</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Fish sales · Aisha B.</p>
+                </div>
+              </div>
+              <div class="text-right">
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-success tabular-nums">+XAF 275,000</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline">Draft</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav aria-label="Mobile navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-border-hairline px-gutter-sm py-gutter-xs grid grid-cols-5">
+      <a href="Dashboard.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-brand-green">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../finance/Finance.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Finance</span>
+      </a>
+      <a href="../farm/Farm.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Farm</span>
+      </a>
+      <a href="../team/Team.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Team</span>
+      </a>
+      <a href="../more/More.html" class="flex flex-col items-center justify-center py-gutter-xs rounded text-light-outline">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function setScope(scope) {
+      var p = document.getElementById('scope-personal');
+      var f = document.getElementById('scope-farm');
+      var bal = document.getElementById('hero-balance');
+      if (scope === 'personal') {
+        p.className = 'px-gutter-md py-1 rounded bg-brand-green text-light-on-primary';
+        f.className = 'px-gutter-md py-1 rounded text-light-outline hover:text-light-on-surface';
+        if (bal) bal.textContent = 'XAF 420,000';
+      } else {
+        f.className = 'px-gutter-md py-1 rounded bg-brand-green text-light-on-primary';
+        p.className = 'px-gutter-md py-1 rounded text-light-outline hover:text-light-on-surface';
+        if (bal) bal.textContent = 'XAF 1,583,000';
+      }
+    function openTxSheet() {
+      var sheet = document.getElementById('tx-sheet');
+      if (sheet) sheet.classList.remove('hidden');
+    }
+    function closeTxSheet() {
+      var sheet = document.getElementById('tx-sheet');
+      if (sheet) sheet.classList.add('hidden');
+    }
+    function submitTxSheet(e) {
+      e.preventDefault();
+      var desc = (document.getElementById('tx-desc').value || '').trim() || 'Farm entry';
+      var amtRaw = parseInt(document.getElementById('tx-amount').value || '0', 10) || 50000;
+      var kind = document.getElementById('tx-kind').value;
+      var list = document.querySelector('a[href="../finance/Finance.html"]').closest('section').querySelector('.divide-y');
+      if (list) {
+        var row = document.createElement('div');
+        row.className = 'py-gutter-sm flex items-center justify-between gap-gutter-sm';
+        var isIncome = kind === 'income';
+        var badgeClass = isIncome ? 'bg-success-container text-success' : 'bg-light-error-container text-light-error';
+        var amtClass = isIncome ? 'text-success' : 'text-light-error';
+        var sign = isIncome ? '+' : '-';
+        var ref = 'TX-2026-0' + Math.floor(150 + Math.random() * 800);
+        row.innerHTML =
+          '<div class="flex items-center gap-gutter-sm">' +
+            '<span class="w-8 h-8 rounded ' + badgeClass + ' flex items-center justify-center font-mono text-mono-sm">TX</span>' +
+            '<div><p class="font-mono text-mono-sm text-light-on-surface">' + ref + '</p><p class="font-body text-body-sm text-light-outline">' + desc + ' · Kenrique A.</p></div>' +
+          '</div>' +
+          '<div class="text-right"><p class="font-label text-label-lg ' + amtClass + ' tabular-nums">' + sign + 'XAF ' + amtRaw.toLocaleString() + '</p><p class="font-body text-body-sm text-light-outline">Posted</p></div>';
+        list.prepend(row);
+      }
+      document.getElementById('tx-form').reset();
+      closeTxSheet();
+    }
+  </script>
+
+  <!-- Android Bottom Sheet: New Transaction -->
+  <div id="tx-sheet" class="hidden fixed inset-0 z-50 flex items-end lg:items-center justify-center bg-brand-forest/50 p-0 lg:p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="tx-sheet-title">
+    <div class="w-full max-w-md bg-light-surface-container-lowest border border-border-hairline rounded-t-2xl lg:rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="w-10 h-1 rounded-full bg-border-hairline mx-auto lg:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 id="tx-sheet-title" class="font-title text-title-md text-light-on-surface">New transaction</h2>
+        <button type="button" onclick="closeTxSheet()" aria-label="Close" class="w-8 h-8 rounded-full flex items-center justify-center text-light-outline hover:bg-canvas-sage">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="tx-form" onsubmit="submitTxSheet(event)" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="tx-kind" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Type</label>
+          <select id="tx-kind" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div>
+          <label for="tx-desc" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Description</label>
+          <input id="tx-desc" type="text" required placeholder="e.g. Egg crate sale" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline">
+        </div>
+        <div>
+          <label for="tx-amount" class="block font-label text-label-sm text-light-outline mb-gutter-xs">Amount (XAF)</label>
+          <input id="tx-amount" type="number" required min="1" placeholder="125000" class="w-full px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest border border-border-hairline text-body-md text-light-on-surface placeholder:text-light-outline tabular-nums">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+          <button type="button" onclick="closeTxSheet()" class="px-gutter-md py-gutter-sm rounded border border-border-hairline font-label text-label-lg text-light-outline">Cancel</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-brand-green text-light-on-primary font-label text-label-lg hover:bg-light-primary">Save record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+</body></html>
