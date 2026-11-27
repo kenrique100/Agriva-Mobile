@@ -1,0 +1,476 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasValidTimestamps(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100 &&
+             data.email is string && data.email.size() <= 200 &&
+             data.farmName is string && data.farmName.size() >= 1 && data.farmName.size() <= 120 &&
+             data.currency is string && data.currency in ['XAF', 'USD', 'EUR'] &&
+             data.notifyHelpReady is bool &&
+             data.seeded is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.refCode is string && data.refCode.size() >= 1 && data.refCode.size() <= 40 &&
+             data.kind is string && data.kind in ['income', 'expense'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 120 &&
+             data.categoryTag is string && data.categoryTag.size() >= 1 && data.categoryTag.size() <= 60 &&
+             data.categoryGroup is string && data.categoryGroup.size() >= 1 && data.categoryGroup.size() <= 40 &&
+             data.amountXaf is int && data.amountXaf >= 1 &&
+             data.status is string && data.status in ['Posted', 'Draft'] &&
+             data.createdOrder is int && data.createdOrder >= 0 &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidInvestment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.investor is string && data.investor.size() >= 1 && data.investor.size() <= 100 &&
+             data.capitalXaf is int && data.capitalXaf >= 1 &&
+             data.spentPercent is int && data.spentPercent >= 0 && data.spentPercent <= 100 &&
+             data.status is string && data.status in ['Active', 'Completed'] &&
+             data.accentTone is string && data.accentTone in ['green', 'blue', 'amber'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPoultryHouse(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.blockMeta is string && data.blockMeta.size() >= 1 && data.blockMeta.size() <= 140 &&
+             data.birdsCount is int && data.birdsCount >= 0 &&
+             data.batchesCount is int && data.batchesCount >= 0 &&
+             data.species is string && data.species.size() >= 1 && data.species.size() <= 60 &&
+             data.occupancyPercent is int && data.occupancyPercent >= 0 && data.occupancyPercent <= 100 &&
+             data.status is string && data.status in ['Active', 'Inactive'] &&
+             data.accentTone is string && data.accentTone in ['amber', 'green', 'blue'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPoultryBatch(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.code is string && data.code.size() >= 1 && data.code.size() <= 40 &&
+             data.speciesAndHouse is string && data.speciesAndHouse.size() >= 1 && data.speciesAndHouse.size() <= 100 &&
+             data.liveBirds is int && data.liveBirds >= 0 &&
+             data.initialBirds is int && data.initialBirds >= 1 &&
+             data.status is string && data.status in ['Active', 'Completed'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidCropCycle(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.datesMeta is string && data.datesMeta.size() >= 1 && data.datesMeta.size() <= 140 &&
+             data.detailMeta is string && data.detailMeta.size() >= 1 && data.detailMeta.size() <= 200 &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             data.status is string && data.status in ['Planted', 'Growing', 'Harvested'] &&
+             data.accentTone is string && data.accentTone in ['green', 'blue'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFishPond(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.siteMeta is string && data.siteMeta.size() >= 1 && data.siteMeta.size() <= 180 &&
+             data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 100 &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             data.status is string && data.status in ['Active', 'Inactive'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFeedIngredient(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.supplier is string && data.supplier.size() >= 1 && data.supplier.size() <= 120 &&
+             data.priceXaf is int && data.priceXaf >= 0 &&
+             data.stockKg is int && data.stockKg >= 0 &&
+             data.lowStock is bool &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFeedFormulation(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.meta is string && data.meta.size() >= 1 && data.meta.size() <= 140 &&
+             data.costXaf is int && data.costXaf >= 0 &&
+             data.modeTag is string && data.modeTag in ['Auto', 'Manual'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFeedProduction(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.dateAndUser is string && data.dateAndUser.size() >= 1 && data.dateAndUser.size() <= 140 &&
+             data.quantityKg is int && data.quantityKg >= 1 &&
+             data.costXaf is int && data.costXaf >= 0 &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFeedForecast(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.unitName is string && data.unitName.size() >= 1 && data.unitName.size() <= 100 &&
+             data.speciesTag is string && data.speciesTag.size() >= 1 && data.speciesTag.size() <= 60 &&
+             data.demandMeta is string && data.demandMeta.size() >= 1 && data.demandMeta.size() <= 160 &&
+             data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+             data.accentTone is string && data.accentTone in ['blue', 'amber', 'green'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFeedStoreItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 120 &&
+             data.stockMeta is string && data.stockMeta.size() >= 1 && data.stockMeta.size() <= 160 &&
+             data.status is string && data.status in ['In stock', 'Low'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPersonnelMember(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+             data.email is string && data.email.size() >= 1 && data.email.size() <= 160 &&
+             data.hoursWorked is int && data.hoursWorked >= 0 &&
+             data.targetHours is int && data.targetHours >= 1 &&
+             (!('productivityPercent' in data) || (data.productivityPercent is int && data.productivityPercent >= 0 && data.productivityPercent <= 100)) &&
+             data.status is string && data.status in ['Active', 'On leave', 'Suspended'] &&
+             data.accentTone is string && data.accentTone in ['green', 'amber', 'blue', 'red'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidPayrollRecord(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.employeeName is string && data.employeeName.size() >= 1 && data.employeeName.size() <= 100 &&
+             data.refCode is string && data.refCode.size() >= 1 && data.refCode.size() <= 40 &&
+             data.amountXaf is int && data.amountXaf >= 1 &&
+             data.status is string && data.status in ['Processed', 'Pending', 'Failed'] &&
+             hasValidTimestamps(data);
+    }
+
+    function isValidFarmTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.assignee is string && data.assignee.size() >= 1 && data.assignee.size() <= 100 &&
+             data.department is string && data.department.size() >= 1 && data.department.size() <= 80 &&
+             data.deadlineLabel is string && data.deadlineLabel.size() >= 1 && data.deadlineLabel.size() <= 40 &&
+             data.loggedHours is number && data.loggedHours >= 0 &&
+             data.targetHours is int && data.targetHours >= 1 &&
+             data.validated is bool &&
+             data.status is string && data.status in ['Pending', 'In progress', 'Submitted', 'Completed', 'Uncompleted'] &&
+             data.mine is bool &&
+             data.overdue is bool &&
+             hasValidTimestamps(data);
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'farmName', 'currency', 'notifyHelpReady', 'seeded', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'farmName', 'currency', 'notifyHelpReady', 'seeded', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'farmName', 'currency', 'notifyHelpReady', 'seeded', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /transactions/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'refCode', 'kind', 'title', 'subtitle', 'categoryTag', 'categoryGroup', 'amountXaf', 'status', 'createdOrder', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'refCode', 'kind', 'title', 'subtitle', 'categoryTag', 'categoryGroup', 'amountXaf', 'status', 'createdOrder', 'createdAt', 'updatedAt']) &&
+                         isValidTransaction(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidTransaction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+
+      match /investments/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'investor', 'capitalXaf', 'spentPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'investor', 'capitalXaf', 'spentPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         isValidInvestment(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidInvestment(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['spentPercent', 'status', 'updatedAt']);
+      }
+
+      match /poultryHouses/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'blockMeta', 'birdsCount', 'batchesCount', 'species', 'occupancyPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'blockMeta', 'birdsCount', 'batchesCount', 'species', 'occupancyPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         isValidPoultryHouse(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidPoultryHouse(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['birdsCount', 'batchesCount', 'occupancyPercent', 'status', 'updatedAt']);
+      }
+
+      match /poultryBatches/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'code', 'speciesAndHouse', 'liveBirds', 'initialBirds', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'code', 'speciesAndHouse', 'liveBirds', 'initialBirds', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidPoultryBatch(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidPoultryBatch(incoming(), userId) &&
+                         existing().status != 'Completed' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['liveBirds', 'status', 'updatedAt']);
+      }
+
+      match /cropCycles/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'datesMeta', 'detailMeta', 'progressPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'datesMeta', 'detailMeta', 'progressPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         isValidCropCycle(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidCropCycle(incoming(), userId) &&
+                         existing().status != 'Harvested' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progressPercent', 'status', 'updatedAt']);
+      }
+
+      match /fishPonds/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'siteMeta', 'targetLabel', 'progressPercent', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'siteMeta', 'targetLabel', 'progressPercent', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidFishPond(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFishPond(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progressPercent', 'status', 'updatedAt']);
+      }
+
+      match /feedIngredients/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'supplier', 'priceXaf', 'stockKg', 'lowStock', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'supplier', 'priceXaf', 'stockKg', 'lowStock', 'createdAt', 'updatedAt']) &&
+                         isValidFeedIngredient(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFeedIngredient(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stockKg', 'lowStock', 'updatedAt']);
+      }
+
+      match /feedFormulations/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'meta', 'costXaf', 'modeTag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'meta', 'costXaf', 'modeTag', 'createdAt', 'updatedAt']) &&
+                         isValidFeedFormulation(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFeedFormulation(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['costXaf', 'modeTag', 'updatedAt']);
+      }
+
+      match /feedProductions/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'dateAndUser', 'quantityKg', 'costXaf', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'dateAndUser', 'quantityKg', 'costXaf', 'createdAt', 'updatedAt']) &&
+                         isValidFeedProduction(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFeedProduction(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['quantityKg', 'costXaf', 'updatedAt']);
+      }
+
+      match /feedForecasts/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'unitName', 'speciesTag', 'demandMeta', 'progressPercent', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'unitName', 'speciesTag', 'demandMeta', 'progressPercent', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         isValidFeedForecast(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFeedForecast(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['progressPercent', 'updatedAt']);
+      }
+
+      match /feedStoreItems/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'productName', 'stockMeta', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'productName', 'stockMeta', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidFeedStoreItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFeedStoreItem(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['stockMeta', 'status', 'updatedAt']);
+      }
+
+      match /personnel/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'department', 'email', 'hoursWorked', 'targetHours', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'department', 'email', 'hoursWorked', 'targetHours', 'productivityPercent', 'status', 'accentTone', 'createdAt', 'updatedAt']) &&
+                         isValidPersonnelMember(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidPersonnelMember(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'hoursWorked', 'productivityPercent', 'updatedAt']);
+      }
+
+      match /payroll/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'employeeName', 'refCode', 'amountXaf', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'employeeName', 'refCode', 'amountXaf', 'status', 'createdAt', 'updatedAt']) &&
+                         isValidPayrollRecord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidPayrollRecord(incoming(), userId) &&
+                         existing().status != 'Processed' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      }
+
+      match /tasks/{itemId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidId(itemId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'assignee', 'department', 'deadlineLabel', 'loggedHours', 'targetHours', 'validated', 'status', 'mine', 'overdue', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'assignee', 'department', 'deadlineLabel', 'loggedHours', 'targetHours', 'validated', 'status', 'mine', 'overdue', 'createdAt', 'updatedAt']) &&
+                         isValidFarmTask(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidFarmTask(incoming(), userId) &&
+                         !(existing().status == 'Completed' && existing().validated == true) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['loggedHours', 'status', 'validated', 'overdue', 'updatedAt']);
+      }
+    }
+  }
+}

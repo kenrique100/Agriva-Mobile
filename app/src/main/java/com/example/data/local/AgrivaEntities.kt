@@ -14,7 +14,8 @@ data class LedgerTransactionEntity(
     val categoryGroup: String, // "crop", "bird", "fish", "feed", "wages", "inputs"
     val amountXaf: Long,
     val status: String, // "Posted" or "Draft"
-    val createdOrder: Long
+    val createdOrder: Long,
+    val docId: String = ""
 )
 
 @Entity(tableName = "investments")
@@ -25,7 +26,8 @@ data class InvestmentEntity(
     val capitalXaf: Long,
     val spentPercent: Int,
     val status: String,
-    val accentTone: String // "green", "blue", "amber"
+    val accentTone: String, // "green", "blue", "amber"
+    val docId: String = ""
 )
 
 @Entity(tableName = "poultry_houses")
@@ -38,7 +40,8 @@ data class PoultryHouseEntity(
     val species: String,
     val occupancyPercent: Int,
     val status: String,
-    val accentTone: String // "amber", "green", "blue"
+    val accentTone: String, // "amber", "green", "blue"
+    val docId: String = ""
 )
 
 @Entity(tableName = "poultry_batches")
@@ -48,7 +51,8 @@ data class PoultryBatchEntity(
     val speciesAndHouse: String,
     val liveBirds: Int,
     val initialBirds: Int,
-    val status: String
+    val status: String,
+    val docId: String = ""
 )
 
 @Entity(tableName = "crop_cycles")
@@ -58,8 +62,9 @@ data class CropCycleEntity(
     val datesMeta: String,
     val detailMeta: String,
     val progressPercent: Int,
-    val status: String, // "Growing" or "Planted"
-    val accentTone: String // "green" or "blue"
+    val status: String, // "Growing", "Planted", "Harvested"
+    val accentTone: String, // "green" or "blue"
+    val docId: String = ""
 )
 
 @Entity(tableName = "fish_ponds")
@@ -69,7 +74,8 @@ data class FishPondEntity(
     val siteMeta: String,
     val targetLabel: String,
     val progressPercent: Int,
-    val status: String
+    val status: String,
+    val docId: String = ""
 )
 
 @Entity(tableName = "feed_ingredients")
@@ -79,7 +85,8 @@ data class FeedIngredientEntity(
     val supplier: String,
     val priceXaf: Long,
     val stockKg: Int,
-    val isLowStock: Boolean
+    val isLowStock: Boolean,
+    val docId: String = ""
 )
 
 @Entity(tableName = "feed_formulations")
@@ -88,7 +95,8 @@ data class FeedFormulationEntity(
     val name: String,
     val meta: String,
     val costXaf: Long,
-    val modeTag: String // "Auto" or "Manual"
+    val modeTag: String, // "Auto" or "Manual"
+    val docId: String = ""
 )
 
 @Entity(tableName = "feed_productions")
@@ -97,7 +105,8 @@ data class FeedProductionEntity(
     val name: String,
     val dateAndUser: String,
     val quantityKg: Int,
-    val costXaf: Long
+    val costXaf: Long,
+    val docId: String = ""
 )
 
 @Entity(tableName = "feed_forecasts")
@@ -107,7 +116,8 @@ data class FeedForecastEntity(
     val speciesTag: String,
     val demandMeta: String,
     val progressPercent: Int,
-    val accentTone: String // "blue", "amber", "green"
+    val accentTone: String, // "blue", "amber", "green"
+    val docId: String = ""
 )
 
 @Entity(tableName = "feed_store_items")
@@ -115,7 +125,8 @@ data class FeedStoreItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val productName: String,
     val stockMeta: String,
-    val status: String // "In stock" or "Low"
+    val status: String, // "In stock" or "Low"
+    val docId: String = ""
 )
 
 @Entity(tableName = "personnel")
@@ -128,7 +139,8 @@ data class PersonnelEntity(
     val targetHours: Int,
     val productivityPercent: Int?, // null if on leave/suspended
     val status: String, // "Active", "On leave", "Suspended"
-    val accentTone: String // "green", "amber", "blue", "red"
+    val accentTone: String, // "green", "amber", "blue", "red"
+    val docId: String = ""
 )
 
 @Entity(tableName = "payroll_records")
@@ -137,7 +149,8 @@ data class PayrollRecordEntity(
     val employeeName: String,
     val refCode: String,
     val amountXaf: Long,
-    val status: String // "Processed", "Pending", "Failed"
+    val status: String, // "Processed", "Pending", "Failed"
+    val docId: String = ""
 )
 
 @Entity(tableName = "farm_tasks")
@@ -152,5 +165,6 @@ data class TaskEntity(
     val validated: Boolean,
     val status: String, // "Pending", "In progress", "Submitted", "Completed", "Uncompleted"
     val isMine: Boolean = false,
-    val isOverdue: Boolean = false
+    val isOverdue: Boolean = false,
+    val docId: String = ""
 )

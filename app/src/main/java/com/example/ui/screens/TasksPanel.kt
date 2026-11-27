@@ -860,6 +860,7 @@ fun TaskDetailDrawer(
                     )
                 }
             }
+            val isLocked = task.status == "Completed" && task.validated
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -868,10 +869,17 @@ fun TaskDetailDrawer(
                     PillFilterChip(
                         label = st,
                         selected = selectedStatus == st,
-                        onClick = { selectedStatus = st },
+                        onClick = { if (!isLocked) selectedStatus = st },
                         testTag = "task_detail_status_${st.lowercase().replace(" ", "_")}"
                     )
                 }
+            }
+            if (isLocked) {
+                Text(
+                    text = "Validated & completed tasks are locked in cloud records.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.success
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -880,6 +888,7 @@ fun TaskDetailDrawer(
             ) {
                 OutlinedButton(
                     onClick = { onUpdate(if (selectedStatus == "Pending") "In progress" else selectedStatus, 1.0f, task.validated) },
+                    enabled = !isLocked,
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     border = BorderStroke(1.dp, colors.hairlineBorder),
@@ -887,7 +896,7 @@ fun TaskDetailDrawer(
                         .defaultMinSize(minHeight = 44.dp)
                         .testTag("task_log_hour_button")
                 ) {
-                    Text("+1 h", color = colors.brandGreen)
+                    Text("+1 h", color = if (isLocked) colors.mutedText else colors.brandGreen)
                 }
                 Spacer(modifier = Modifier.width(10.dp))
                 Button(
@@ -897,6 +906,7 @@ fun TaskDetailDrawer(
                         val finalStatus = if (task.status == "Submitted" && selectedStatus == "Submitted") "Completed" else selectedStatus
                         onUpdate(finalStatus, 0f, shouldValidate)
                     },
+                    enabled = !isLocked,
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
@@ -905,7 +915,11 @@ fun TaskDetailDrawer(
                         .testTag("task_validate_save_button")
                 ) {
                     Text(
-                        if (task.status == "Submitted") "Validate & complete" else "Save update",
+                        when {
+                            isLocked -> "Locked"
+                            task.status == "Submitted" -> "Validate & complete"
+                            else -> "Save update"
+                        },
                         style = MaterialTheme.typography.labelLarge
                     )
                 }

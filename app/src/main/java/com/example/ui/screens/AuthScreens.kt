@@ -27,16 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AlternateEmail
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Blender
 import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Mail
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -56,8 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.auth.GoogleSignInButton
 import com.example.ui.components.AgrivaCard
 import com.example.ui.components.AgrivaEmblemBadge
 import com.example.ui.components.AgrivaInputField
@@ -65,31 +60,27 @@ import com.example.ui.theme.AgrivaTheme
 
 enum class AuthMode {
     SIGN_IN,
-    SIGN_UP,
-    FORGOT_PASSWORD,
-    RESET_PASSWORD
+    SIGN_UP
 }
 
 @Composable
 fun AuthScreen(
     initialMode: AuthMode,
-    defaultEmail: String,
     defaultFarmName: String,
-    onSignInSubmit: (identifier: String) -> Unit,
-    onCreateAccountSubmit: (
-        fullName: String,
-        username: String,
-        email: String,
-        farmName: String,
-        currency: String
-    ) -> Unit,
+    defaultCurrency: String,
+    onPrepareFarmSetup: (farmName: String, currency: String, overrideSettings: Boolean) -> Unit,
+    onSignedIn: () -> Unit = {},
     onBackToSplash: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
     var mode by remember(initialMode) { mutableStateOf(initialMode) }
 
-    BackHandler(enabled = mode != initialMode) {
-        mode = AuthMode.SIGN_IN
+    BackHandler {
+        if (mode != initialMode) {
+            mode = initialMode
+        } else {
+            onBackToSplash()
+        }
     }
 
     BoxWithConstraints(
@@ -120,11 +111,11 @@ fun AuthScreen(
                     AuthFormContainer(
                         mode = mode,
                         showMobileLogo = false,
-                        defaultEmail = defaultEmail,
                         defaultFarmName = defaultFarmName,
+                        defaultCurrency = defaultCurrency,
                         onModeChange = { mode = it },
-                        onSignInSubmit = onSignInSubmit,
-                        onCreateAccountSubmit = onCreateAccountSubmit
+                        onPrepareFarmSetup = onPrepareFarmSetup,
+                        onSignedIn = onSignedIn
                     )
                 }
             }
@@ -142,11 +133,11 @@ fun AuthScreen(
                 AuthFormContainer(
                     mode = mode,
                     showMobileLogo = true,
-                    defaultEmail = defaultEmail,
                     defaultFarmName = defaultFarmName,
+                    defaultCurrency = defaultCurrency,
                     onModeChange = { mode = it },
-                    onSignInSubmit = onSignInSubmit,
-                    onCreateAccountSubmit = onCreateAccountSubmit
+                    onPrepareFarmSetup = onPrepareFarmSetup,
+                    onSignedIn = onSignedIn
                 )
             }
         }
@@ -186,7 +177,7 @@ private fun AuthBrandPanel(modifier: Modifier = Modifier) {
                 color = Color.White
             )
             Text(
-                text = "Money, crops, fish, poultry, feed and your team — together in one workspace.",
+                text = "Money, crops, fish, poultry, feed and your team — synced privately in your cloud workspace.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = Color.White.copy(alpha = 0.82f)
             )
@@ -198,7 +189,7 @@ private fun AuthBrandPanel(modifier: Modifier = Modifier) {
         }
 
         Text(
-            text = "Agriva Farm Workspace · XAF",
+            text = "Agriva Farm Workspace · Cloud Sync",
             style = MaterialTheme.typography.bodySmall,
             color = colors.brandForestMuted
         )
@@ -238,11 +229,11 @@ private fun BrandFeatureRow(icon: ImageVector, label: String) {
 private fun AuthFormContainer(
     mode: AuthMode,
     showMobileLogo: Boolean,
-    defaultEmail: String,
     defaultFarmName: String,
+    defaultCurrency: String,
     onModeChange: (AuthMode) -> Unit,
-    onSignInSubmit: (String) -> Unit,
-    onCreateAccountSubmit: (String, String, String, String, String) -> Unit
+    onPrepareFarmSetup: (farmName: String, currency: String, overrideSettings: Boolean) -> Unit,
+    onSignedIn: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
     Column(
@@ -268,24 +259,16 @@ private fun AuthFormContainer(
 
         when (mode) {
             AuthMode.SIGN_IN -> SignInCard(
-                defaultIdentifier = defaultEmail,
-                onSignIn = onSignInSubmit,
-                onForgot = { onModeChange(AuthMode.FORGOT_PASSWORD) },
+                onPrepareSignIn = { onPrepareFarmSetup(defaultFarmName, defaultCurrency, false) },
+                onSignedIn = onSignedIn,
                 onGoToSignUp = { onModeChange(AuthMode.SIGN_UP) }
             )
             AuthMode.SIGN_UP -> CreateAccountCard(
                 defaultFarmName = defaultFarmName,
-                onCreateAccount = onCreateAccountSubmit,
+                defaultCurrency = defaultCurrency,
+                onPrepareFarmSetup = { name, curr -> onPrepareFarmSetup(name, curr, true) },
+                onSignedIn = onSignedIn,
                 onGoToSignIn = { onModeChange(AuthMode.SIGN_IN) }
-            )
-            AuthMode.FORGOT_PASSWORD -> ForgotPasswordCard(
-                defaultEmail = defaultEmail,
-                onSendReset = { onModeChange(AuthMode.RESET_PASSWORD) },
-                onBackToSignIn = { onModeChange(AuthMode.SIGN_IN) }
-            )
-            AuthMode.RESET_PASSWORD -> ResetPasswordCard(
-                onResetDone = { onModeChange(AuthMode.SIGN_IN) },
-                onRequestAgain = { onModeChange(AuthMode.FORGOT_PASSWORD) }
             )
         }
     }
@@ -293,19 +276,16 @@ private fun AuthFormContainer(
 
 @Composable
 private fun SignInCard(
-    defaultIdentifier: String,
-    onSignIn: (String) -> Unit,
-    onForgot: () -> Unit,
+    onPrepareSignIn: () -> Unit,
+    onSignedIn: () -> Unit,
     onGoToSignUp: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
-    var identifier by remember { mutableStateOf(defaultIdentifier) }
-    var password by remember { mutableStateOf("agriva-farm-pass") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     AgrivaCard(
         cornerRadius = 16.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
+        contentPadding = PaddingValues(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
@@ -315,48 +295,39 @@ private fun SignInCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "Sign in to manage your farm.",
+            text = "Sign in with your Google account to sync your farm workspace.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.mutedText
         )
         Spacer(modifier = Modifier.height(20.dp))
 
-        AgrivaInputField(
-            label = "Email or username",
-            value = identifier,
-            onValueChange = { identifier = it; errorMsg = null },
-            placeholder = "you@farm.com or username",
-            leadingIcon = Icons.Filled.Mail,
-            keyboardType = KeyboardType.Email,
-            testTag = "signin_identifier_input"
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        AgrivaInputField(
-            label = "Password",
-            value = password,
-            onValueChange = { password = it; errorMsg = null },
-            placeholder = "Enter your password",
-            leadingIcon = Icons.Filled.Lock,
-            isPassword = true,
-            testTag = "signin_password_input",
-            trailingHeaderContent = {
-                TextButton(
-                    onClick = onForgot,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                    modifier = Modifier.testTag("forgot_password_button")
-                ) {
-                    Text(
-                        text = "Forgot password?",
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                        color = colors.brandGreen
-                    )
-                }
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = colors.canvasBg,
+            border = BorderStroke(1.dp, colors.hairlineBorder),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.VerifiedUser,
+                    contentDescription = null,
+                    tint = colors.brandGreen,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "Protected by Firebase Authentication & per-user Firestore access rules.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.mutedText
+                )
             }
-        )
+        }
 
         if (errorMsg != null) {
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = errorMsg!!,
                 style = MaterialTheme.typography.bodySmall,
@@ -365,27 +336,16 @@ private fun SignInCard(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-        Button(
-            onClick = {
-                if (identifier.isBlank() || password.isBlank()) {
-                    errorMsg = "Enter your email/username and password."
-                } else {
-                    onSignIn(identifier.trim())
-                }
+        GoogleSignInButton(
+            label = "Continue with Google",
+            onBeforeLaunch = {
+                errorMsg = null
+                onPrepareSignIn()
             },
-            shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.brandGreen,
-                contentColor = Color.White
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .testTag("signin_submit_button")
-        ) {
-            Text(text = "Sign in", style = MaterialTheme.typography.labelLarge)
-        }
+            onSuccess = onSignedIn,
+            onError = { errorMsg = it },
+            testTag = "signin_google_button"
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
         Row(
@@ -394,7 +354,7 @@ private fun SignInCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "New to Agriva?",
+                text = "Setting up a new farm?",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.mutedText
             )
@@ -404,7 +364,7 @@ private fun SignInCard(
                 modifier = Modifier.testTag("go_to_signup_button")
             ) {
                 Text(
-                    text = "Create a farm account",
+                    text = "Configure farm workspace",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.brandGreen
                 )
@@ -416,16 +376,14 @@ private fun SignInCard(
 @Composable
 private fun CreateAccountCard(
     defaultFarmName: String,
-    onCreateAccount: (String, String, String, String, String) -> Unit,
+    defaultCurrency: String,
+    onPrepareFarmSetup: (farmName: String, currency: String) -> Unit,
+    onSignedIn: () -> Unit,
     onGoToSignIn: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
-    var fullName by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
     var farmName by remember { mutableStateOf(defaultFarmName) }
-    var password by remember { mutableStateOf("") }
-    var currency by remember { mutableStateOf("XAF") }
+    var currency by remember { mutableStateOf(defaultCurrency) }
     var currencyExpanded by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
@@ -433,7 +391,7 @@ private fun CreateAccountCard(
 
     AgrivaCard(
         cornerRadius = 16.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
+        contentPadding = PaddingValues(24.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
@@ -443,42 +401,11 @@ private fun CreateAccountCard(
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
-            text = "You will be the master user and can invite your team later.",
+            text = "Set your farm name and currency, then continue with Google.",
             style = MaterialTheme.typography.bodySmall,
             color = colors.mutedText
         )
         Spacer(modifier = Modifier.height(16.dp))
-
-        AgrivaInputField(
-            label = "Full name",
-            value = fullName,
-            onValueChange = { fullName = it; errorMsg = null },
-            placeholder = "Your name",
-            leadingIcon = Icons.Filled.Person,
-            testTag = "signup_fullname_input"
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        AgrivaInputField(
-            label = "Username",
-            value = username,
-            onValueChange = { username = it; errorMsg = null },
-            placeholder = "Letters, numbers, . _ -",
-            leadingIcon = Icons.Filled.AlternateEmail,
-            testTag = "signup_username_input"
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        AgrivaInputField(
-            label = "Email",
-            value = email,
-            onValueChange = { email = it; errorMsg = null },
-            placeholder = "you@farm.com",
-            leadingIcon = Icons.Filled.Mail,
-            keyboardType = KeyboardType.Email,
-            testTag = "signup_email_input"
-        )
-        Spacer(modifier = Modifier.height(12.dp))
 
         AgrivaInputField(
             label = "Farm name",
@@ -487,17 +414,6 @@ private fun CreateAccountCard(
             placeholder = "e.g. Mfou Integrated Farm",
             leadingIcon = Icons.Filled.Eco,
             testTag = "signup_farmname_input"
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-
-        AgrivaInputField(
-            label = "Password",
-            value = password,
-            onValueChange = { password = it; errorMsg = null },
-            placeholder = "At least 12 characters",
-            leadingIcon = Icons.Filled.Lock,
-            isPassword = true,
-            testTag = "signup_password_input"
         )
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -564,28 +480,19 @@ private fun CreateAccountCard(
         }
 
         Spacer(modifier = Modifier.height(18.dp))
-        Button(
-            onClick = {
-                if (fullName.isBlank() || email.isBlank() || farmName.isBlank()) {
-                    errorMsg = "Please complete your name, email and farm name."
-                } else {
-                    val derivedUser = username.ifBlank { fullName.lowercase().replace(" ", ".") }
-                    onCreateAccount(fullName, derivedUser, email, farmName, currency)
-                }
+        GoogleSignInButton(
+            label = "Create Workspace with Google",
+            onBeforeLaunch = {
+                errorMsg = null
+                onPrepareFarmSetup(
+                    farmName.trim().ifBlank { "Mfou Integrated Farm" },
+                    currency
+                )
             },
-            shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.brandGreen,
-                contentColor = Color.White
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .testTag("signup_submit_button")
-        ) {
-            Text(text = "Create Farm Account", style = MaterialTheme.typography.labelLarge)
-        }
+            onSuccess = onSignedIn,
+            onError = { errorMsg = it },
+            testTag = "signup_google_button"
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
         Row(
@@ -594,7 +501,7 @@ private fun CreateAccountCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Already have an account?",
+                text = "Already have a workspace?",
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.mutedText
             )
@@ -605,190 +512,6 @@ private fun CreateAccountCard(
             ) {
                 Text(
                     text = "Sign in",
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.brandGreen
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ForgotPasswordCard(
-    defaultEmail: String,
-    onSendReset: () -> Unit,
-    onBackToSignIn: () -> Unit
-) {
-    val colors = AgrivaTheme.colors
-    var email by remember { mutableStateOf(defaultEmail) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-
-    AgrivaCard(
-        cornerRadius = 16.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = "Forgot your password?",
-            style = MaterialTheme.typography.headlineMedium,
-            color = colors.primaryText
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Enter your email and we will send you a reset link.",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.mutedText
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-
-        AgrivaInputField(
-            label = "Email",
-            value = email,
-            onValueChange = { email = it; errorMsg = null },
-            placeholder = "you@farm.com",
-            leadingIcon = Icons.Filled.Mail,
-            keyboardType = KeyboardType.Email,
-            testTag = "forgot_email_input"
-        )
-        if (errorMsg != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = errorMsg!!, style = MaterialTheme.typography.bodySmall, color = colors.error)
-        }
-        Spacer(modifier = Modifier.height(18.dp))
-
-        Button(
-            onClick = {
-                if (email.isBlank()) {
-                    errorMsg = "Enter your account email."
-                } else {
-                    onSendReset()
-                }
-            },
-            shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .testTag("forgot_submit_button")
-        ) {
-            Text(text = "Send reset link", style = MaterialTheme.typography.labelLarge)
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = "Remembered it?", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
-            TextButton(
-                onClick = onBackToSignIn,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                modifier = Modifier.testTag("forgot_back_signin")
-            ) {
-                Text(
-                    text = "Back to sign in",
-                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = colors.brandGreen
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ResetPasswordCard(
-    onResetDone: () -> Unit,
-    onRequestAgain: () -> Unit
-) {
-    val colors = AgrivaTheme.colors
-    var pwd1 by remember { mutableStateOf("") }
-    var pwd2 by remember { mutableStateOf("") }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-
-    AgrivaCard(
-        cornerRadius = 16.dp,
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Text(
-            text = "Set a new password",
-            style = MaterialTheme.typography.headlineMedium,
-            color = colors.primaryText
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = "Choose a new password for your account.",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.mutedText
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-
-        AgrivaInputField(
-            label = "New password",
-            value = pwd1,
-            onValueChange = { pwd1 = it; errorMsg = null },
-            placeholder = "At least 12 characters",
-            leadingIcon = Icons.Filled.Lock,
-            isPassword = true,
-            testTag = "reset_pwd1_input"
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        AgrivaInputField(
-            label = "Confirm password",
-            value = pwd2,
-            onValueChange = { pwd2 = it; errorMsg = null },
-            placeholder = "Repeat the new password",
-            leadingIcon = Icons.Filled.Lock,
-            isPassword = true,
-            testTag = "reset_pwd2_input"
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = "Use at least 12 characters. The reset link expires after a short time.",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.mutedText
-        )
-        if (errorMsg != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = errorMsg!!, style = MaterialTheme.typography.bodySmall, color = colors.error)
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(
-            onClick = {
-                when {
-                    pwd1.length < 6 -> errorMsg = "Password is too short."
-                    pwd1 != pwd2 -> errorMsg = "Passwords do not match."
-                    else -> onResetDone()
-                }
-            },
-            shape = RoundedCornerShape(10.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-                .testTag("reset_submit_button")
-        ) {
-            Text(text = "Reset password", style = MaterialTheme.typography.labelLarge)
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = "Need a new link?", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
-            TextButton(
-                onClick = onRequestAgain,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                modifier = Modifier.testTag("reset_request_again")
-            ) {
-                Text(
-                    text = "Request again",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                     color = colors.brandGreen
                 )

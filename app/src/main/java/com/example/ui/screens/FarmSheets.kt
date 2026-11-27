@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,13 +10,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,14 +43,23 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CropCycleEntity
+import com.example.data.local.CropCycleScheduleEntity
+import com.example.data.local.CropCycleWithDetails
+import com.example.data.local.CropDateUtils
+import com.example.data.local.CropVarietyEntity
+import com.example.data.local.FeedIngredientEntity
 import com.example.data.local.FishPondEntity
 import com.example.data.local.PoultryBatchEntity
 import com.example.data.local.PoultryHouseEntity
+import com.example.data.remote.GrowthAiState
 import com.example.ui.components.AgrivaInputField
 import com.example.ui.components.PillFilterChip
+import com.example.ui.components.StatusPill
 import com.example.ui.state.FarmTab
 import com.example.ui.state.FeedingSubTab
+import com.example.ui.state.formatIntComma
 import com.example.ui.theme.AgrivaTheme
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -289,8 +306,10 @@ fun CropDetailDrawer(
                     Text("Close", color = colors.mutedText)
                 }
                 Spacer(modifier = Modifier.width(10.dp))
+                val isHarvested = crop.status == "Harvested"
                 Button(
                     onClick = onAdvanceProgress,
+                    enabled = !isHarvested,
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
@@ -298,7 +317,7 @@ fun CropDetailDrawer(
                         .defaultMinSize(minHeight = 44.dp)
                         .testTag("crop_detail_advance_button")
                 ) {
-                    Text("Log growth (+10%)", style = MaterialTheme.typography.labelLarge)
+                    Text(if (isHarvested) "Harvested" else "Log growth (+10%)", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
@@ -310,6 +329,7 @@ fun CropDetailDrawer(
 fun PondDetailDrawer(
     pond: FishPondEntity,
     onLogGrowthSample: () -> Unit,
+    onEstimateAiGrowth: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
@@ -349,6 +369,20 @@ fun PondDetailDrawer(
                     Text(pond.targetLabel, style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
                     Text("${pond.progressPercent}%", style = MaterialTheme.typography.labelLarge, color = colors.info)
                 }
+            }
+            OutlinedButton(
+                onClick = onEstimateAiGrowth,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, colors.brandGreen),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 44.dp)
+                    .testTag("pond_detail_ai_growth_button")
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = colors.brandGreen, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("AI fish growth estimate", style = MaterialTheme.typography.labelLarge, color = colors.brandGreen)
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 OutlinedButton(
@@ -437,6 +471,7 @@ fun HouseDetailDrawer(
 fun BatchDetailDrawer(
     batch: PoultryBatchEntity,
     onLogMortality: (Int) -> Unit,
+    onEstimateAiGrowth: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = AgrivaTheme.colors
@@ -484,6 +519,20 @@ fun BatchDetailDrawer(
                     )
                 }
             }
+            OutlinedButton(
+                onClick = onEstimateAiGrowth,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, colors.brandGreen),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 44.dp)
+                    .testTag("batch_detail_ai_growth_button")
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = colors.brandGreen, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("AI batch growth estimate", style = MaterialTheme.typography.labelLarge, color = colors.brandGreen)
+            }
             AgrivaInputField(
                 label = "Log mortality count",
                 value = mortalityText,
@@ -506,6 +555,7 @@ fun BatchDetailDrawer(
                     Text("Close", color = colors.mutedText)
                 }
                 Spacer(modifier = Modifier.width(10.dp))
+                val isCompleted = batch.status == "Completed"
                 Button(
                     onClick = {
                         val count = mortalityText.toIntOrNull() ?: 0
@@ -515,6 +565,7 @@ fun BatchDetailDrawer(
                             onLogMortality(count)
                         }
                     },
+                    enabled = !isCompleted,
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
@@ -522,7 +573,713 @@ fun BatchDetailDrawer(
                         .defaultMinSize(minHeight = 44.dp)
                         .testTag("batch_log_mortality_button")
                 ) {
-                    Text("Log mortality", style = MaterialTheme.typography.labelLarge)
+                    Text(if (isCompleted) "Completed" else "Log mortality", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GrowthAiResultBottomSheet(
+    state: GrowthAiState,
+    onRetry: (() -> Unit)?,
+    onDismiss: () -> Unit
+) {
+    val colors = AgrivaTheme.colors
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.cardBg) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = colors.brandGreen,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = when (state) {
+                            is GrowthAiState.Loading -> "AI ${state.speciesCategory} Growth"
+                            is GrowthAiState.Success -> "${state.speciesCategory} Growth Forecast"
+                            is GrowthAiState.Error -> "AI Growth Forecast"
+                            GrowthAiState.Idle -> "AI Growth Forecast"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.primaryText
+                    )
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.mutedText)
+                }
+            }
+
+            when (state) {
+                is GrowthAiState.Loading -> {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.canvasBg,
+                        border = BorderStroke(1.dp, colors.hairlineBorder),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("growth_ai_loading_card")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(18.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                color = colors.brandGreen,
+                                modifier = Modifier.size(28.dp),
+                                strokeWidth = 3.dp
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(
+                                    text = "Analyzing ${state.subjectLabel}...",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.primaryText
+                                )
+                                Text(
+                                    text = "Computing growth curve, FCR projection & daily ration guidance.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.mutedText
+                                )
+                            }
+                        }
+                    }
+                }
+
+                is GrowthAiState.Error -> {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.errorContainer,
+                        border = BorderStroke(1.dp, colors.error.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("growth_ai_error_card")
+                    ) {
+                        Text(
+                            text = state.message,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.error,
+                            modifier = Modifier.padding(14.dp)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, colors.hairlineBorder),
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                            modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                        ) {
+                            Text("Close", color = colors.mutedText)
+                        }
+                        if (onRetry != null) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Button(
+                                onClick = onRetry,
+                                shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = colors.brandGreen,
+                                    contentColor = Color.White
+                                ),
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 44.dp)
+                                    .testTag("growth_ai_retry_button")
+                            ) {
+                                Text("Retry", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
+
+                is GrowthAiState.Success -> {
+                    val est = state.estimate
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = state.subjectLabel,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.primaryText
+                        )
+                        StatusPill(
+                            text = "+${est.expectedGrowthPercentNext14Days}% / 14d",
+                            containerColor = colors.successContainer,
+                            contentColor = colors.success
+                        )
+                    }
+
+                    Text(
+                        text = est.summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.primaryText
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AiMetricTile(
+                            label = "Current avg",
+                            value = "${formatIntComma(est.estimatedCurrentAvgWeightGrams)} g",
+                            modifier = Modifier.weight(1f)
+                        )
+                        AiMetricTile(
+                            label = "Target harvest",
+                            value = "${formatIntComma(est.projectedHarvestWeightGrams)} g",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AiMetricTile(
+                            label = "Days to target",
+                            value = "${est.estimatedDaysToTarget} days",
+                            modifier = Modifier.weight(1f)
+                        )
+                        AiMetricTile(
+                            label = "Projected FCR",
+                            value = String.format(Locale.US, "%.2f", est.projectedFeedConversionRatio),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    if (est.recommendedDailyRationNote.isNotBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = colors.infoContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "Daily ration guidance",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.info
+                                )
+                                Text(
+                                    text = est.recommendedDailyRationNote,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.primaryText
+                                )
+                            }
+                        }
+                    }
+
+                    if (est.keyActions.isNotEmpty()) {
+                        HorizontalDivider(color = colors.hairlineBorder)
+                        Text(
+                            text = "Recommended farm actions",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.primaryText
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            est.keyActions.forEachIndexed { index, action ->
+                                Text(
+                                    text = "${index + 1}. $action",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.mutedText
+                                )
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Button(
+                            onClick = onDismiss,
+                            shape = RoundedCornerShape(8.dp),
+                            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.brandGreen,
+                                contentColor = Color.White
+                            ),
+                            modifier = Modifier
+                                .defaultMinSize(minHeight = 44.dp)
+                                .testTag("growth_ai_done_button")
+                        ) {
+                            Text("Done", style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
+
+                GrowthAiState.Idle -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun AiMetricTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    val colors = AgrivaTheme.colors
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = colors.canvasBg,
+        border = BorderStroke(1.dp, colors.hairlineBorder),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+            Text(value, style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CreateCropScheduleBottomSheet(
+    varieties: List<CropVarietyEntity>,
+    onCreate: (
+        varietyId: Long,
+        fieldName: String,
+        areaHectares: Double,
+        plantingDateIso: String,
+        expectedHarvestDateIso: String,
+        expectedYieldKg: Double,
+        notes: String
+    ) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = AgrivaTheme.colors
+    var selectedVariety by remember(varieties) { mutableStateOf(varieties.firstOrNull()) }
+    var fieldName by remember { mutableStateOf("Field C – South Loam") }
+    var areaText by remember { mutableStateOf("5.0") }
+    val initialPlanting = remember { CropDateUtils.todayIso() }
+    var plantingDate by remember { mutableStateOf(initialPlanting) }
+    var harvestDate by remember {
+        mutableStateOf(
+            CropDateUtils.addDaysIso(
+                initialPlanting,
+                varieties.firstOrNull()?.defaultMaturityDays ?: 120
+            )
+        )
+    }
+    var expectedYieldText by remember {
+        val defaultYield = (varieties.firstOrNull()?.baselineYieldKgPerHa ?: 4000.0) * 5.0
+        mutableStateOf(defaultYield.toInt().toString())
+    }
+    var notes by remember { mutableStateOf("") }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.cardBg) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Schedule crop cycle", style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.mutedText)
+                }
+            }
+
+            if (varieties.isNotEmpty()) {
+                Text("Crop & variety", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    varieties.forEach { variety ->
+                        PillFilterChip(
+                            label = "${variety.cropName} (${variety.varietyCode})",
+                            selected = selectedVariety?.varietyId == variety.varietyId,
+                            onClick = {
+                                selectedVariety = variety
+                                if (CropDateUtils.isValidIsoDate(plantingDate)) {
+                                    harvestDate = CropDateUtils.addDaysIso(plantingDate, variety.defaultMaturityDays)
+                                }
+                                val ha = areaText.toDoubleOrNull() ?: 5.0
+                                expectedYieldText = (ha * variety.baselineYieldKgPerHa).toInt().toString()
+                                errorMsg = null
+                            },
+                            testTag = "crop_schedule_variety_${variety.varietyId}"
+                        )
+                    }
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AgrivaInputField(
+                    label = "Field / plot",
+                    value = fieldName,
+                    onValueChange = { fieldName = it; errorMsg = null },
+                    placeholder = "Field C",
+                    testTag = "crop_schedule_field_input",
+                    modifier = Modifier.weight(1f)
+                )
+                AgrivaInputField(
+                    label = "Area (ha)",
+                    value = areaText,
+                    onValueChange = { raw ->
+                        val cleaned = raw.filter { it.isDigit() || it == '.' }
+                        areaText = cleaned
+                        val ha = cleaned.toDoubleOrNull()
+                        val v = selectedVariety
+                        if (ha != null && v != null) {
+                            expectedYieldText = (ha * v.baselineYieldKgPerHa).toInt().toString()
+                        }
+                        errorMsg = null
+                    },
+                    placeholder = "5.0",
+                    keyboardType = KeyboardType.Decimal,
+                    testTag = "crop_schedule_area_input",
+                    modifier = Modifier.width(108.dp)
+                )
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AgrivaInputField(
+                    label = "Planting date",
+                    value = plantingDate,
+                    onValueChange = {
+                        plantingDate = it
+                        val v = selectedVariety
+                        if (v != null && CropDateUtils.isValidIsoDate(it)) {
+                            harvestDate = CropDateUtils.addDaysIso(it, v.defaultMaturityDays)
+                        }
+                        errorMsg = null
+                    },
+                    placeholder = "YYYY-MM-DD",
+                    testTag = "crop_schedule_planting_input",
+                    modifier = Modifier.weight(1f)
+                )
+                AgrivaInputField(
+                    label = "Expected harvest",
+                    value = harvestDate,
+                    onValueChange = { harvestDate = it; errorMsg = null },
+                    placeholder = "YYYY-MM-DD",
+                    testTag = "crop_schedule_harvest_input",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            AgrivaInputField(
+                label = "Expected yield (kg)",
+                value = expectedYieldText,
+                onValueChange = { expectedYieldText = it.filter { ch -> ch.isDigit() || ch == '.' }; errorMsg = null },
+                placeholder = "21000",
+                keyboardType = KeyboardType.Decimal,
+                testTag = "crop_schedule_yield_input"
+            )
+
+            AgrivaInputField(
+                label = "Agronomic notes (optional)",
+                value = notes,
+                onValueChange = { notes = it },
+                placeholder = "Basal fertilizer or spacing notes",
+                testTag = "crop_schedule_notes_input"
+            )
+
+            if (errorMsg != null) {
+                Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = colors.error)
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, colors.hairlineBorder),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                    modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                ) {
+                    Text("Cancel", color = colors.mutedText)
+                }
+                Spacer(modifier = Modifier.width(10.dp))
+                Button(
+                    onClick = {
+                        val variety = selectedVariety
+                        val area = areaText.toDoubleOrNull() ?: 0.0
+                        val expectedKg = expectedYieldText.toDoubleOrNull() ?: 0.0
+                        when {
+                            variety == null -> errorMsg = "Select a crop variety."
+                            fieldName.isBlank() -> errorMsg = "Enter a field name."
+                            area <= 0.0 -> errorMsg = "Enter area above 0 ha."
+                            !CropDateUtils.isValidIsoDate(plantingDate) -> errorMsg = "Use YYYY-MM-DD for planting date."
+                            !CropDateUtils.isValidIsoDate(harvestDate) -> errorMsg = "Use YYYY-MM-DD for harvest date."
+                            expectedKg <= 0.0 -> errorMsg = "Enter expected yield above 0 kg."
+                            else -> onCreate(
+                                variety.varietyId,
+                                fieldName,
+                                area,
+                                plantingDate,
+                                harvestDate,
+                                expectedKg,
+                                notes
+                            )
+                        }
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 44.dp)
+                        .testTag("crop_schedule_save_button")
+                ) {
+                    Text("Save schedule", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CropScheduleDetailDrawer(
+    detail: CropCycleWithDetails,
+    onLogProjection: (projectedYieldKg: Double, progressPercent: Int, note: String) -> Unit,
+    onRecordHarvest: (actualHarvestDateIso: String, actualYieldKg: Double) -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = AgrivaTheme.colors
+    val sched = detail.schedule
+    val varietyLabel = detail.variety?.let { "${it.cropName} (${it.varietyCode})" } ?: sched.cycleCode
+    val isHarvested = sched.cycleStatus == "Harvested"
+
+    var projectedYieldInput by remember(sched.cycleId) { mutableStateOf(sched.expectedYieldKg.toInt().toString()) }
+    var progressInput by remember(sched.cycleId) {
+        mutableStateOf((detail.observations.lastOrNull()?.growthProgressPercent ?: 40).toString())
+    }
+    var observationNote by remember { mutableStateOf("") }
+    var harvestDateInput by remember(sched.cycleId) {
+        mutableStateOf(sched.actualHarvestDateIso ?: CropDateUtils.todayIso())
+    }
+    var actualYieldInput by remember(sched.cycleId) {
+        mutableStateOf((sched.actualYieldKg ?: sched.expectedYieldKg).toInt().toString())
+    }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.cardBg) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(varietyLabel, style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+                    Text("${sched.fieldName} · ${sched.areaHectares} ha", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                }
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Close", tint = colors.mutedText)
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AiMetricTile("Planted", sched.plantingDateIso, Modifier.weight(1f))
+                AiMetricTile(
+                    label = if (isHarvested) "Harvested" else "Expected harvest",
+                    value = sched.actualHarvestDateIso ?: sched.expectedHarvestDateIso,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AiMetricTile(
+                    label = "Expected yield",
+                    value = "${formatIntComma(sched.expectedYieldKg.toInt())} kg",
+                    modifier = Modifier.weight(1f)
+                )
+                AiMetricTile(
+                    label = "Actual yield",
+                    value = sched.actualYieldKg?.let { "${formatIntComma(it.toInt())} kg" } ?: "Pending",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            if (detail.observations.isNotEmpty()) {
+                Text("Yield observations (${detail.observations.size})", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                detail.observations.takeLast(3).forEach { obs ->
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = colors.canvasBg,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                "${obs.recordedDateIso} · ${formatIntComma(obs.projectedYieldKg.toInt())} kg (${obs.growthProgressPercent}%)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.primaryText
+                            )
+                            Text(obs.observationNote, style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                        }
+                    }
+                }
+            }
+
+            if (!isHarvested) {
+                HorizontalDivider(color = colors.hairlineBorder)
+                Text("Update expected yield / log check", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AgrivaInputField(
+                        label = "Projected kg",
+                        value = projectedYieldInput,
+                        onValueChange = { projectedYieldInput = it.filter(Char::isDigit); errorMsg = null },
+                        placeholder = "52500",
+                        keyboardType = KeyboardType.Number,
+                        testTag = "crop_detail_projected_yield_input",
+                        modifier = Modifier.weight(1f)
+                    )
+                    AgrivaInputField(
+                        label = "Progress %",
+                        value = progressInput,
+                        onValueChange = { progressInput = it.filter(Char::isDigit).take(3); errorMsg = null },
+                        placeholder = "75",
+                        keyboardType = KeyboardType.Number,
+                        testTag = "crop_detail_progress_input",
+                        modifier = Modifier.width(104.dp)
+                    )
+                }
+                AgrivaInputField(
+                    label = "Field note",
+                    value = observationNote,
+                    onValueChange = { observationNote = it },
+                    placeholder = "Ear filling / moisture check",
+                    testTag = "crop_detail_note_input"
+                )
+                OutlinedButton(
+                    onClick = {
+                        val kg = projectedYieldInput.toDoubleOrNull() ?: 0.0
+                        val pct = progressInput.toIntOrNull() ?: 0
+                        if (kg <= 0.0) {
+                            errorMsg = "Enter a projected yield above 0 kg."
+                        } else {
+                            onLogProjection(kg, pct, observationNote)
+                        }
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, colors.brandGreen),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = 44.dp)
+                        .testTag("crop_detail_save_projection_button")
+                ) {
+                    Text("Save yield projection", style = MaterialTheme.typography.labelLarge, color = colors.brandGreen)
+                }
+
+                HorizontalDivider(color = colors.hairlineBorder)
+                Text("Record actual harvest", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AgrivaInputField(
+                        label = "Harvest date",
+                        value = harvestDateInput,
+                        onValueChange = { harvestDateInput = it; errorMsg = null },
+                        placeholder = "YYYY-MM-DD",
+                        testTag = "crop_detail_actual_date_input",
+                        modifier = Modifier.weight(1f)
+                    )
+                    AgrivaInputField(
+                        label = "Actual yield (kg)",
+                        value = actualYieldInput,
+                        onValueChange = { actualYieldInput = it.filter(Char::isDigit); errorMsg = null },
+                        placeholder = "52500",
+                        keyboardType = KeyboardType.Number,
+                        testTag = "crop_detail_actual_yield_input",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            if (errorMsg != null) {
+                Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = colors.error)
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(
+                    onClick = onDelete,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, colors.error.copy(alpha = 0.4f)),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .defaultMinSize(minHeight = 44.dp)
+                        .testTag("crop_schedule_delete_button")
+                ) {
+                    Text("Delete", color = colors.error)
+                }
+                if (!isHarvested) {
+                    Button(
+                        onClick = {
+                            val kg = actualYieldInput.toDoubleOrNull() ?: 0.0
+                            if (!CropDateUtils.isValidIsoDate(harvestDateInput)) {
+                                errorMsg = "Use YYYY-MM-DD for actual harvest date."
+                            } else if (kg <= 0.0) {
+                                errorMsg = "Enter actual yield above 0 kg."
+                            } else {
+                                onRecordHarvest(harvestDateInput, kg)
+                            }
+                        },
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 44.dp)
+                            .testTag("crop_schedule_mark_harvested_button")
+                    ) {
+                        Text("Record harvest", style = MaterialTheme.typography.labelLarge)
+                    }
+                } else {
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
+                        modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                    ) {
+                        Text("Done", style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }

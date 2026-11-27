@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Agriva farmer profile and workspace settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the farm owner." },
+        "fullName": { "type": "string", "description": "Display name of the farmer." },
+        "email": { "type": "string", "description": "Verified Google account email." },
+        "farmName": { "type": "string", "description": "Farm workspace name." },
+        "currency": { "type": "string", "enum": ["XAF", "USD", "EUR"], "description": "Workspace currency code." },
+        "notifyHelpReady": { "type": "boolean", "description": "Whether user opted into Help & Support launch notifications." },
+        "seeded": { "type": "boolean", "description": "Whether starter farm workspace records have been seeded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "fullName", "email", "farmName", "currency", "notifyHelpReady", "seeded", "createdAt", "updatedAt"]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Farm income or expense ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "refCode": { "type": "string" },
+        "kind": { "type": "string", "enum": ["income", "expense"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "categoryTag": { "type": "string" },
+        "categoryGroup": { "type": "string" },
+        "amountXaf": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Posted", "Draft"] },
+        "createdOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "refCode", "kind", "title", "subtitle", "categoryTag", "categoryGroup", "amountXaf", "status", "createdOrder", "createdAt", "updatedAt"]
+    },
+    "Investment": {
+      "title": "Investment",
+      "description": "Capital investment and allocation progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "investor": { "type": "string" },
+        "capitalXaf": { "type": "integer" },
+        "spentPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "Completed"] },
+        "accentTone": { "type": "string", "enum": ["green", "blue", "amber"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "investor", "capitalXaf", "spentPercent", "status", "accentTone", "createdAt", "updatedAt"]
+    },
+    "PoultryHouse": {
+      "title": "PoultryHouse",
+      "description": "Poultry housing unit capacity and occupancy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "blockMeta": { "type": "string" },
+        "birdsCount": { "type": "integer" },
+        "batchesCount": { "type": "integer" },
+        "species": { "type": "string" },
+        "occupancyPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "accentTone": { "type": "string", "enum": ["amber", "green", "blue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "blockMeta", "birdsCount", "batchesCount", "species", "occupancyPercent", "status", "accentTone", "createdAt", "updatedAt"]
+    },
+    "PoultryBatch": {
+      "title": "PoultryBatch",
+      "description": "Poultry flock batch stock and mortality tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "code": { "type": "string" },
+        "speciesAndHouse": { "type": "string" },
+        "liveBirds": { "type": "integer" },
+        "initialBirds": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "Completed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "code", "speciesAndHouse", "liveBirds", "initialBirds", "status", "createdAt", "updatedAt"]
+    },
+    "CropCycle": {
+      "title": "CropCycle",
+      "description": "Field crop planting and growth progress cycle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "datesMeta": { "type": "string" },
+        "detailMeta": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Planted", "Growing", "Harvested"] },
+        "accentTone": { "type": "string", "enum": ["green", "blue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "datesMeta", "detailMeta", "progressPercent", "status", "accentTone", "createdAt", "updatedAt"]
+    },
+    "FishPond": {
+      "title": "FishPond",
+      "description": "Aquaculture pond stock and growth sample tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "siteMeta": { "type": "string" },
+        "targetLabel": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "Inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "siteMeta", "targetLabel", "progressPercent", "status", "createdAt", "updatedAt"]
+    },
+    "FeedIngredient": {
+      "title": "FeedIngredient",
+      "description": "Feed mill raw ingredient stock and pricing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "supplier": { "type": "string" },
+        "priceXaf": { "type": "integer" },
+        "stockKg": { "type": "integer" },
+        "lowStock": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "supplier", "priceXaf", "stockKg", "lowStock", "createdAt", "updatedAt"]
+    },
+    "FeedFormulation": {
+      "title": "FeedFormulation",
+      "description": "Feed formulation recipe and cost.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "meta": { "type": "string" },
+        "costXaf": { "type": "integer" },
+        "modeTag": { "type": "string", "enum": ["Auto", "Manual"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "meta", "costXaf", "modeTag", "createdAt", "updatedAt"]
+    },
+    "FeedProduction": {
+      "title": "FeedProduction",
+      "description": "Logged feed production batch.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "dateAndUser": { "type": "string" },
+        "quantityKg": { "type": "integer" },
+        "costXaf": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "dateAndUser", "quantityKg", "costXaf", "createdAt", "updatedAt"]
+    },
+    "FeedForecast": {
+      "title": "FeedForecast",
+      "description": "Feed demand forecast for animal units.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "unitName": { "type": "string" },
+        "speciesTag": { "type": "string" },
+        "demandMeta": { "type": "string" },
+        "progressPercent": { "type": "integer" },
+        "accentTone": { "type": "string", "enum": ["blue", "amber", "green"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "unitName", "speciesTag", "demandMeta", "progressPercent", "accentTone", "createdAt", "updatedAt"]
+    },
+    "FeedStoreItem": {
+      "title": "FeedStoreItem",
+      "description": "Finished feed inventory item in store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productName": { "type": "string" },
+        "stockMeta": { "type": "string" },
+        "status": { "type": "string", "enum": ["In stock", "Low"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "productName", "stockMeta", "status", "createdAt", "updatedAt"]
+    },
+    "PersonnelMember": {
+      "title": "PersonnelMember",
+      "description": "Farm team member productivity and status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "department": { "type": "string" },
+        "email": { "type": "string" },
+        "hoursWorked": { "type": "integer" },
+        "targetHours": { "type": "integer" },
+        "productivityPercent": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Active", "On leave", "Suspended"] },
+        "accentTone": { "type": "string", "enum": ["green", "amber", "blue", "red"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "department", "email", "hoursWorked", "targetHours", "status", "accentTone", "createdAt", "updatedAt"]
+    },
+    "PayrollRecord": {
+      "title": "PayrollRecord",
+      "description": "Monthly salary disbursement record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "employeeName": { "type": "string" },
+        "refCode": { "type": "string" },
+        "amountXaf": { "type": "integer" },
+        "status": { "type": "string", "enum": ["Processed", "Pending", "Failed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "employeeName", "refCode", "amountXaf", "status", "createdAt", "updatedAt"]
+    },
+    "FarmTask": {
+      "title": "FarmTask",
+      "description": "Assigned farm task with time tracking and validation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "assignee": { "type": "string" },
+        "department": { "type": "string" },
+        "deadlineLabel": { "type": "string" },
+        "loggedHours": { "type": "number" },
+        "targetHours": { "type": "integer" },
+        "validated": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["Pending", "In progress", "Submitted", "Completed", "Uncompleted"] },
+        "mine": { "type": "boolean" },
+        "overdue": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "assignee", "department", "deadlineLabel", "loggedHours", "targetHours", "validated", "status", "mine", "overdue", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and farm preferences."
+    },
+    "/users/{userId}/transactions/{itemId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "User-scoped income and expense ledger transactions."
+    },
+    "/users/{userId}/investments/{itemId}": {
+      "schema": { "$ref": "#/entities/Investment" },
+      "description": "User-scoped capital investment records."
+    },
+    "/users/{userId}/poultryHouses/{itemId}": {
+      "schema": { "$ref": "#/entities/PoultryHouse" },
+      "description": "User-scoped poultry houses."
+    },
+    "/users/{userId}/poultryBatches/{itemId}": {
+      "schema": { "$ref": "#/entities/PoultryBatch" },
+      "description": "User-scoped poultry batches."
+    },
+    "/users/{userId}/cropCycles/{itemId}": {
+      "schema": { "$ref": "#/entities/CropCycle" },
+      "description": "User-scoped crop cycles."
+    },
+    "/users/{userId}/fishPonds/{itemId}": {
+      "schema": { "$ref": "#/entities/FishPond" },
+      "description": "User-scoped aquaculture ponds."
+    },
+    "/users/{userId}/feedIngredients/{itemId}": {
+      "schema": { "$ref": "#/entities/FeedIngredient" },
+      "description": "User-scoped feed ingredients."
+    },
+    "/users/{userId}/feedFormulations/{itemId}": {
+      "schema": { "$ref": "#/entities/FeedFormulation" },
+      "description": "User-scoped feed formulations."
+    },
+    "/users/{userId}/feedProductions/{itemId}": {
+      "schema": { "$ref": "#/entities/FeedProduction" },
+      "description": "User-scoped feed production logs."
+    },
+    "/users/{userId}/feedForecasts/{itemId}": {
+      "schema": { "$ref": "#/entities/FeedForecast" },
+      "description": "User-scoped feed demand forecasts."
+    },
+    "/users/{userId}/feedStoreItems/{itemId}": {
+      "schema": { "$ref": "#/entities/FeedStoreItem" },
+      "description": "User-scoped feed store items."
+    },
+    "/users/{userId}/personnel/{itemId}": {
+      "schema": { "$ref": "#/entities/PersonnelMember" },
+      "description": "User-scoped personnel records."
+    },
+    "/users/{userId}/payroll/{itemId}": {
+      "schema": { "$ref": "#/entities/PayrollRecord" },
+      "description": "User-scoped payroll payment records."
+    },
+    "/users/{userId}/tasks/{itemId}": {
+      "schema": { "$ref": "#/entities/FarmTask" },
+      "description": "User-scoped farm tasks."
+    }
+  }
+}

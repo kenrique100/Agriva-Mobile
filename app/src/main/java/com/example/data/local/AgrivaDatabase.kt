@@ -22,13 +22,17 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         FeedStoreItemEntity::class,
         PersonnelEntity::class,
         PayrollRecordEntity::class,
-        TaskEntity::class
+        TaskEntity::class,
+        CropVarietyEntity::class,
+        CropCycleScheduleEntity::class,
+        CropYieldObservationEntity::class
     ],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
 abstract class AgrivaDatabase : RoomDatabase() {
     abstract fun dao(): AgrivaDao
+    abstract fun cropScheduleDao(): CropScheduleDao
 
     companion object {
         @Volatile
@@ -56,6 +60,79 @@ abstract class AgrivaDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `crop_varieties` (
+                        `varietyId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `cropName` TEXT NOT NULL,
+                        `varietyCode` TEXT NOT NULL,
+                        `defaultMaturityDays` INTEGER NOT NULL,
+                        `baselineYieldKgPerHa` REAL NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_crop_varieties_varietyCode` ON `crop_varieties` (`varietyCode`)"
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `crop_cycle_schedules` (
+                        `cycleId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `varietyId` INTEGER NOT NULL,
+                        `cycleCode` TEXT NOT NULL,
+                        `fieldName` TEXT NOT NULL,
+                        `areaHectares` REAL NOT NULL,
+                        `plantingDateIso` TEXT NOT NULL,
+                        `expectedHarvestDateIso` TEXT NOT NULL,
+                        `actualHarvestDateIso` TEXT,
+                        `expectedYieldKg` REAL NOT NULL,
+                        `actualYieldKg` REAL,
+                        `cycleStatus` TEXT NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `updatedAtMillis` INTEGER NOT NULL,
+                        FOREIGN KEY(`varietyId`) REFERENCES `crop_varieties`(`varietyId`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_cycle_schedules_varietyId` ON `crop_cycle_schedules` (`varietyId`)"
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS `index_crop_cycle_schedules_cycleCode` ON `crop_cycle_schedules` (`cycleCode`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_cycle_schedules_plantingDateIso` ON `crop_cycle_schedules` (`plantingDateIso`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_cycle_schedules_expectedHarvestDateIso` ON `crop_cycle_schedules` (`expectedHarvestDateIso`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_cycle_schedules_cycleStatus` ON `crop_cycle_schedules` (`cycleStatus`)"
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `crop_yield_observations` (
+                        `observationId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `cycleId` INTEGER NOT NULL,
+                        `recordedDateIso` TEXT NOT NULL,
+                        `projectedYieldKg` REAL NOT NULL,
+                        `growthProgressPercent` INTEGER NOT NULL,
+                        `observationNote` TEXT NOT NULL,
+                        FOREIGN KEY(`cycleId`) REFERENCES `crop_cycle_schedules`(`cycleId`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_yield_observations_cycleId` ON `crop_yield_observations` (`cycleId`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_crop_yield_observations_recordedDateIso` ON `crop_yield_observations` (`recordedDateIso`)"
+                )
+            }
+        }
+
         fun getInstance(context: Context): AgrivaDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
@@ -63,7 +140,7 @@ abstract class AgrivaDatabase : RoomDatabase() {
                     AgrivaDatabase::class.java,
                     "agriva_mfou.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_3_4)
                     .fallbackToDestructiveMigration(true)
                     .build()
                     .also { INSTANCE = it }

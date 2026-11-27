@@ -22,12 +22,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -42,14 +46,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.CropCycleEntity
+import com.example.data.local.CropCycleScheduleEntity
+import com.example.data.local.CropCycleWithDetails
 import com.example.data.local.FeedIngredientEntity
 import com.example.data.local.FeedStoreItemEntity
 import com.example.data.local.FishPondEntity
 import com.example.data.local.PoultryBatchEntity
 import com.example.data.local.PoultryHouseEntity
+import com.example.data.remote.GrowthAiState
 import com.example.ui.components.AgrivaCard
+import com.example.ui.components.AgrivaInputField
 import com.example.ui.components.AgrivaMobileHeader
 import com.example.ui.components.AgrivaProgressBar
 import com.example.ui.components.KpiCard
@@ -60,9 +69,11 @@ import com.example.ui.components.UnderlineTabRow
 import com.example.ui.state.AgrivaUiState
 import com.example.ui.state.FarmTab
 import com.example.ui.state.FeedingSubTab
+import com.example.ui.state.PoultryGrowthStage
 import com.example.ui.state.formatFullCurrency
 import com.example.ui.state.formatIntComma
 import com.example.ui.theme.AgrivaTheme
+import java.util.Locale
 
 @Composable
 fun FarmScreen(
@@ -85,17 +96,29 @@ fun FarmScreen(
     onAddProduction: (String, Int, Long) -> Unit,
     onAddForecast: (String, String) -> Unit,
     onAddStoreItem: (String, String) -> Unit,
-    onToggleStoreStatus: (FeedStoreItemEntity) -> Unit
+    onToggleStoreStatus: (FeedStoreItemEntity) -> Unit,
+    onUpdateFeedCalculator: (Int, PoultryGrowthStage, Int) -> Unit,
+    onSaveFeedEstimateToForecast: (String) -> Unit,
+    onEstimatePoultryGrowthAi: (label: String, birdCount: Int, stage: PoultryGrowthStage, ageDays: Int, observedAvgWeightGrams: Int?) -> Unit,
+    onEstimateFishGrowthAi: (pondName: String, species: String, fishCount: Int, currentProgressPercent: Int, currentAvgWeightGrams: Int, targetWeightGrams: Int) -> Unit,
+    onClearGrowthAi: () -> Unit,
+    onAddCropSchedule: (varietyId: Long, fieldName: String, areaHectares: Double, plantingDateIso: String, expectedHarvestDateIso: String, expectedYieldKg: Double, notes: String) -> Unit,
+    onLogCropYieldProjection: (schedule: CropCycleScheduleEntity, projectedYieldKg: Double, progressPercent: Int, note: String) -> Unit,
+    onRecordCropActualHarvest: (cycleId: Long, actualHarvestDateIso: String, actualYieldKg: Double) -> Unit,
+    onDeleteCropSchedule: (cycleId: Long) -> Unit
 ) {
     val colors = AgrivaTheme.colors
     val currency = uiState.session.currency
     var showSearch by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var showCreateSheet by remember { mutableStateOf(false) }
+    var showCreateCropScheduleSheet by remember { mutableStateOf(false) }
     var selectedHouse by remember { mutableStateOf<PoultryHouseEntity?>(null) }
     var selectedBatch by remember { mutableStateOf<PoultryBatchEntity?>(null) }
     var selectedCrop by remember { mutableStateOf<CropCycleEntity?>(null) }
+    var selectedCropSchedule by remember { mutableStateOf<CropCycleWithDetails?>(null) }
     var selectedPond by remember { mutableStateOf<FishPondEntity?>(null) }
+    var lastAiRetryAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val dynamicCtaLabel = when {
         activeTab != FarmTab.FEEDING -> activeTab.ctaLabel
@@ -229,19 +252,35 @@ fun FarmScreen(
                 isExpanded = isExpanded,
                 searchQuery = searchQuery,
                 onSelectHouse = { selectedHouse = it },
-                onSelectBatch = { selectedBatch = it }
+                onSelectBatch = { selectedBatch = it },
+                onUpdateFeedCalculator = onUpdateFeedCalculator,
+                onSaveFeedEstimateToForecast = onSaveFeedEstimateToForecast,
+                onEstimatePoultryGrowthAi = { label, count, stage, ageDays, observedWeight ->
+                    lastAiRetryAction = {
+                        onEstimatePoultryGrowthAi(label, count, stage, ageDays, observedWeight)
+                    }
+                    onEstimatePoultryGrowthAi(label, count, stage, ageDays, observedWeight)
+                }
             )
             FarmTab.CROPS -> CropsPanel(
                 uiState = uiState,
                 isExpanded = isExpanded,
                 searchQuery = searchQuery,
-                onSelectCrop = { selectedCrop = it }
+                onSelectCrop = { selectedCrop = it },
+                onAddScheduleClick = { showCreateCropScheduleSheet = true },
+                onSelectCropSchedule = { selectedCropSchedule = it }
             )
             FarmTab.FISHERY -> FisheryPanel(
                 uiState = uiState,
                 isExpanded = isExpanded,
                 searchQuery = searchQuery,
-                onSelectPond = { selectedPond = it }
+                onSelectPond = { selectedPond = it },
+                onEstimateFishGrowthAi = { pondName, species, fishCount, progressPct, currentGrams, targetGrams ->
+                    lastAiRetryAction = {
+                        onEstimateFishGrowthAi(pondName, species, fishCount, progressPct, currentGrams, targetGrams)
+                    }
+                    onEstimateFishGrowthAi(pondName, species, fishCount, progressPct, currentGrams, targetGrams)
+                }
             )
             FarmTab.FEEDING -> FeedingPanel(
                 uiState = uiState,
@@ -313,6 +352,24 @@ fun FarmScreen(
                 onLogBatchMortality(batch, count)
                 selectedBatch = null
             },
+            onEstimateAiGrowth = {
+                val inferredStage = when {
+                    batch.speciesAndHouse.contains("Layer", ignoreCase = true) -> PoultryGrowthStage.LAYER_PEAK
+                    batch.speciesAndHouse.contains("Pullet", ignoreCase = true) -> PoultryGrowthStage.LAYER_PULLET
+                    else -> PoultryGrowthStage.GROWER
+                }
+                val ageDays = when (inferredStage) {
+                    PoultryGrowthStage.LAYER_PEAK -> 150
+                    PoultryGrowthStage.LAYER_PULLET -> 85
+                    else -> 28
+                }
+                val label = "${batch.code} (${batch.speciesAndHouse})"
+                lastAiRetryAction = {
+                    onEstimatePoultryGrowthAi(label, batch.liveBirds, inferredStage, ageDays, null)
+                }
+                onEstimatePoultryGrowthAi(label, batch.liveBirds, inferredStage, ageDays, null)
+                selectedBatch = null
+            },
             onDismiss = { selectedBatch = null }
         )
     }
@@ -333,7 +390,57 @@ fun FarmScreen(
                 onLogPondSample(pond)
                 selectedPond = null
             },
+            onEstimateAiGrowth = {
+                val species = if (pond.name.contains("Catfish", ignoreCase = true)) "Catfish" else "Tilapia"
+                val stockCount = if (species == "Catfish") 3800 else 5200
+                val currentGrams = (pond.progressPercent * 4.5).toInt().coerceIn(85, 650)
+                val targetGrams = if (species == "Catfish") 850 else 450
+                lastAiRetryAction = {
+                    onEstimateFishGrowthAi(pond.name, species, stockCount, pond.progressPercent, currentGrams, targetGrams)
+                }
+                onEstimateFishGrowthAi(pond.name, species, stockCount, pond.progressPercent, currentGrams, targetGrams)
+                selectedPond = null
+            },
             onDismiss = { selectedPond = null }
+        )
+    }
+
+    if (uiState.growthAiState !is GrowthAiState.Idle) {
+        GrowthAiResultBottomSheet(
+            state = uiState.growthAiState,
+            onRetry = lastAiRetryAction,
+            onDismiss = onClearGrowthAi
+        )
+    }
+
+    if (showCreateCropScheduleSheet) {
+        CreateCropScheduleBottomSheet(
+            varieties = uiState.cropVarieties,
+            onCreate = { varietyId, fieldName, areaHa, plantIso, harvestIso, expectedKg, notes ->
+                onAddCropSchedule(varietyId, fieldName, areaHa, plantIso, harvestIso, expectedKg, notes)
+                showCreateCropScheduleSheet = false
+            },
+            onDismiss = { showCreateCropScheduleSheet = false }
+        )
+    }
+
+    selectedCropSchedule?.let { detail ->
+        val freshDetail = uiState.cropSchedules.find { it.schedule.cycleId == detail.schedule.cycleId } ?: detail
+        CropScheduleDetailDrawer(
+            detail = freshDetail,
+            onLogProjection = { projectedKg, progressPct, note ->
+                onLogCropYieldProjection(freshDetail.schedule, projectedKg, progressPct, note)
+                selectedCropSchedule = null
+            },
+            onRecordHarvest = { actualDateIso, actualKg ->
+                onRecordCropActualHarvest(freshDetail.schedule.cycleId, actualDateIso, actualKg)
+                selectedCropSchedule = null
+            },
+            onDelete = {
+                onDeleteCropSchedule(freshDetail.schedule.cycleId)
+                selectedCropSchedule = null
+            },
+            onDismiss = { selectedCropSchedule = null }
         )
     }
 }
@@ -367,7 +474,10 @@ private fun PoultryPanel(
     isExpanded: Boolean,
     searchQuery: String,
     onSelectHouse: (PoultryHouseEntity) -> Unit,
-    onSelectBatch: (PoultryBatchEntity) -> Unit
+    onSelectBatch: (PoultryBatchEntity) -> Unit,
+    onUpdateFeedCalculator: (Int, PoultryGrowthStage, Int) -> Unit,
+    onSaveFeedEstimateToForecast: (String) -> Unit,
+    onEstimatePoultryGrowthAi: (label: String, birdCount: Int, stage: PoultryGrowthStage, ageDays: Int, observedAvgWeightGrams: Int?) -> Unit
 ) {
     val colors = AgrivaTheme.colors
     val houses = remember(uiState.poultryHouses, searchQuery) {
@@ -389,6 +499,13 @@ private fun PoultryPanel(
             { mod -> KpiCard("Mortality (7 d)", "0.6%", "on target", colors.successContainer, colors.success, mod) },
             { mod -> KpiCard("Average FCR", "1.72", "↓ 0.04", colors.successContainer, colors.success, mod) }
         )
+    )
+
+    PoultryFeedCalculatorCard(
+        uiState = uiState,
+        onUpdateFeedCalculator = onUpdateFeedCalculator,
+        onSaveFeedEstimateToForecast = onSaveFeedEstimateToForecast,
+        onEstimatePoultryGrowthAi = onEstimatePoultryGrowthAi
     )
 
     val houseCards: @Composable (PoultryHouseEntity, Modifier) -> Unit = { house, mod ->
@@ -499,7 +616,9 @@ private fun CropsPanel(
     uiState: AgrivaUiState,
     isExpanded: Boolean,
     searchQuery: String,
-    onSelectCrop: (CropCycleEntity) -> Unit
+    onSelectCrop: (CropCycleEntity) -> Unit,
+    onAddScheduleClick: () -> Unit,
+    onSelectCropSchedule: (CropCycleWithDetails) -> Unit
 ) {
     val colors = AgrivaTheme.colors
     val crops = remember(uiState.cropCycles, searchQuery) {
@@ -507,16 +626,124 @@ private fun CropsPanel(
             searchQuery.isBlank() || it.title.contains(searchQuery, ignoreCase = true) || it.datesMeta.contains(searchQuery, ignoreCase = true)
         }
     }
+    val schedules = remember(uiState.cropSchedules, searchQuery) {
+        uiState.cropSchedules.filter { detail ->
+            searchQuery.isBlank() ||
+                detail.schedule.fieldName.contains(searchQuery, ignoreCase = true) ||
+                (detail.variety?.cropName?.contains(searchQuery, ignoreCase = true) == true) ||
+                detail.schedule.cycleCode.contains(searchQuery, ignoreCase = true)
+        }
+    }
+    val expectedTonnes = String.format(Locale.US, "%.1f t", uiState.totalExpectedCropYieldKg / 1000.0)
 
     FourCardKpiGrid(
         isExpanded = isExpanded,
         cards = listOf(
-            { mod -> KpiCard("Active cycles", uiState.activeCropCyclesCount.toString(), "2 planted", colors.canvasBg, colors.mutedText, mod) },
-            { mod -> KpiCard("Fields", "9", "48.5 ha", colors.canvasBg, colors.mutedText, mod) },
+            { mod -> KpiCard("Active cycles", uiState.activeCropCyclesCount.toString(), "${schedules.size} scheduled", colors.canvasBg, colors.mutedText, mod) },
+            { mod -> KpiCard("Expected yield", expectedTonnes, "active schedules", colors.successContainer, colors.success, mod) },
             { mod -> KpiCard("Harvested YTD", "18.4 t", "↑ 9.6%", colors.successContainer, colors.success, mod) },
-            { mod -> KpiCard("Pending uploads", "3", "in staging", colors.canvasBg, colors.mutedText, mod) }
+            { mod -> KpiCard("Varieties", "${uiState.cropVarieties.size}", "Room SQLite", colors.infoContainer, colors.info, mod) }
         )
     )
+
+    AgrivaCard(
+        cornerRadius = 16.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("crop_room_schedule_card")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    Icons.Filled.CalendarMonth,
+                    contentDescription = null,
+                    tint = colors.brandGreen,
+                    modifier = Modifier.size(20.dp)
+                )
+                Column {
+                    Text("Planting, harvest & yield tracker", style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+                    Text("Room SQLite · ${schedules.size} crop cycles tracked", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                }
+            }
+            OutlinedButton(
+                onClick = onAddScheduleClick,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, colors.brandGreen),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 40.dp)
+                    .testTag("crop_add_schedule_button")
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, tint = colors.brandGreen, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text("Schedule", style = MaterialTheme.typography.labelLarge, color = colors.brandGreen)
+            }
+        }
+
+        if (schedules.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            HorizontalDivider(color = colors.hairlineBorder)
+            schedules.forEachIndexed { idx, detail ->
+                val sched = detail.schedule
+                val isHarvested = sched.cycleStatus == "Harvested"
+                val title = detail.variety?.let { "${it.cropName} (${it.varietyCode})" } ?: sched.cycleCode
+                val yieldText = if (isHarvested && sched.actualYieldKg != null) {
+                    "Actual: ${formatIntComma(sched.actualYieldKg.toInt())} kg"
+                } else {
+                    "Est: ${formatIntComma(sched.expectedYieldKg.toInt())} kg"
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelectCropSchedule(detail) }
+                        .padding(vertical = 12.dp)
+                        .testTag("crop_schedule_row_${sched.cycleId}"),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(title, style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                        Text(
+                            "${sched.fieldName} · ${sched.areaHectares} ha",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.mutedText
+                        )
+                        Text(
+                            "Planted ${sched.plantingDateIso} -> Harvest ${sched.actualHarvestDateIso ?: sched.expectedHarvestDateIso}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.mutedText
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(yieldText, style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                        StatusPill(
+                            text = sched.cycleStatus,
+                            containerColor = when (sched.cycleStatus) {
+                                "Harvested" -> colors.successContainer
+                                "Growing" -> colors.infoContainer
+                                else -> colors.warningContainer
+                            },
+                            contentColor = when (sched.cycleStatus) {
+                                "Harvested" -> colors.success
+                                "Growing" -> colors.info
+                                else -> colors.warning
+                            }
+                        )
+                    }
+                }
+                if (idx < schedules.lastIndex) HorizontalDivider(color = colors.hairlineBorder)
+            }
+        }
+    }
 
     val cropCard: @Composable (CropCycleEntity, Modifier) -> Unit = { crop, mod ->
         val isGrowing = crop.status == "Growing"
@@ -572,7 +799,8 @@ private fun FisheryPanel(
     uiState: AgrivaUiState,
     isExpanded: Boolean,
     searchQuery: String,
-    onSelectPond: (FishPondEntity) -> Unit
+    onSelectPond: (FishPondEntity) -> Unit,
+    onEstimateFishGrowthAi: (pondName: String, species: String, fishCount: Int, currentProgressPercent: Int, currentAvgWeightGrams: Int, targetWeightGrams: Int) -> Unit
 ) {
     val colors = AgrivaTheme.colors
     val ponds = remember(uiState.fishPonds, searchQuery) {
@@ -589,6 +817,11 @@ private fun FisheryPanel(
             { mod -> KpiCard("Mortality (30 d)", "2.4%", "↑ 0.6%", colors.errorContainer, colors.error, mod) },
             { mod -> KpiCard("Avg weight", "312 g", "↑ 8%", colors.successContainer, colors.success, mod) }
         )
+    )
+
+    FishGrowthAiCard(
+        ponds = uiState.fishPonds,
+        onEstimateFishGrowthAi = onEstimateFishGrowthAi
     )
 
     val pondCard: @Composable (FishPondEntity, Modifier) -> Unit = { pond, mod ->
@@ -630,6 +863,406 @@ private fun FisheryPanel(
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ponds.forEach { pondCard(it, Modifier.fillMaxWidth()) }
+        }
+    }
+}
+
+@Composable
+private fun PoultryFeedCalculatorCard(
+    uiState: AgrivaUiState,
+    onUpdateFeedCalculator: (Int, PoultryGrowthStage, Int) -> Unit,
+    onSaveFeedEstimateToForecast: (String) -> Unit,
+    onEstimatePoultryGrowthAi: (label: String, birdCount: Int, stage: PoultryGrowthStage, ageDays: Int, observedAvgWeightGrams: Int?) -> Unit
+) {
+    val colors = AgrivaTheme.colors
+    val est = uiState.feedEstimate
+    var birdsInput by remember { mutableStateOf(est.birdCount.toString()) }
+    var ageDaysInput by remember { mutableStateOf("28") }
+    var savedBanner by remember { mutableStateOf(false) }
+
+    AgrivaCard(
+        cornerRadius = 16.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("poultry_feed_calculator_card")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    Icons.Filled.Calculate,
+                    contentDescription = null,
+                    tint = colors.brandGreen,
+                    modifier = Modifier.size(20.dp)
+                )
+                Column {
+                    Text("Poultry feed calculator", style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+                    Text(est.recommendedFeedSpec, style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                }
+            }
+            StatusPill("${est.gramsPerBirdPerDay} g/bird", colors.successContainer, colors.success)
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            AgrivaInputField(
+                label = "Bird count",
+                value = birdsInput,
+                onValueChange = { raw ->
+                    val filtered = raw.filter(Char::isDigit).take(6)
+                    birdsInput = filtered
+                    savedBanner = false
+                    onUpdateFeedCalculator(filtered.toIntOrNull() ?: 0, est.growthStage, est.daysHorizon)
+                },
+                placeholder = "1840",
+                keyboardType = KeyboardType.Number,
+                testTag = "feed_calc_birds_input",
+                modifier = Modifier.weight(1f)
+            )
+            AgrivaInputField(
+                label = "Age (days)",
+                value = ageDaysInput,
+                onValueChange = { ageDaysInput = it.filter(Char::isDigit).take(3) },
+                placeholder = "28",
+                keyboardType = KeyboardType.Number,
+                testTag = "feed_calc_age_input",
+                modifier = Modifier.width(104.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PillFilterChip(
+                label = "Use live flock (${formatIntComma(uiState.liveBirdsCount)})",
+                selected = est.birdCount == uiState.liveBirdsCount,
+                onClick = {
+                    val live = uiState.liveBirdsCount
+                    birdsInput = live.toString()
+                    savedBanner = false
+                    onUpdateFeedCalculator(live, est.growthStage, est.daysHorizon)
+                },
+                testTag = "feed_calc_use_live_flock"
+            )
+            listOf(1, 7, 14, 30).forEach { days ->
+                PillFilterChip(
+                    label = "${days}d",
+                    selected = est.daysHorizon == days,
+                    onClick = {
+                        savedBanner = false
+                        onUpdateFeedCalculator(est.birdCount, est.growthStage, days)
+                    },
+                    testTag = "feed_calc_days_$days"
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text("Growth stage", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            PoultryGrowthStage.entries.forEach { stage ->
+                PillFilterChip(
+                    label = stage.label,
+                    selected = est.growthStage == stage,
+                    onClick = {
+                        savedBanner = false
+                        val defaultAge = when (stage) {
+                            PoultryGrowthStage.STARTER -> 10
+                            PoultryGrowthStage.GROWER -> 28
+                            PoultryGrowthStage.FINISHER -> 45
+                            PoultryGrowthStage.LAYER_PULLET -> 90
+                            PoultryGrowthStage.LAYER_PEAK -> 150
+                        }
+                        ageDaysInput = defaultAge.toString()
+                        onUpdateFeedCalculator(est.birdCount, stage, est.daysHorizon)
+                    },
+                    testTag = "feed_calc_stage_${stage.name.lowercase()}"
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = colors.canvasBg,
+            border = BorderStroke(1.dp, colors.hairlineBorder),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("feed_calc_summary_box")
+        ) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Daily feed", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                        Text(
+                            text = "${String.format(Locale.US, "%.1f", est.dailyFeedKg)} kg/day",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.primaryText
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                        Text("${est.daysHorizon}-day total", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                        Text(
+                            text = "${String.format(Locale.US, "%.1f", est.horizonFeedKg)} kg",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.brandGreen
+                        )
+                    }
+                }
+                HorizontalDivider(color = colors.hairlineBorder)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Bags needed", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                        Text(
+                            text = "${est.bags50Kg} × 50 kg (${est.bags25Kg} × 25 kg)",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.primaryText
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("Daily water", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                        Text(
+                            text = "${String.format(Locale.US, "%.0f", est.dailyWaterLiters)} L/day",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.info
+                        )
+                    }
+                }
+            }
+        }
+
+        if (savedBanner) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Saved estimate to Feeding -> Forecasts.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.brandGreen
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedButton(
+                onClick = {
+                    onSaveFeedEstimateToForecast("Poultry · ${est.growthStage.shortLabel} Plan")
+                    savedBanner = true
+                },
+                enabled = est.birdCount > 0,
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, colors.hairlineBorder),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 44.dp)
+                    .testTag("feed_calc_save_forecast")
+            ) {
+                Text("Save forecast", style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+            }
+            Button(
+                onClick = {
+                    val count = est.birdCount.coerceAtLeast(1)
+                    val age = ageDaysInput.toIntOrNull()?.coerceAtLeast(1) ?: 28
+                    onEstimatePoultryGrowthAi(
+                        "${est.growthStage.shortLabel} Flock (${formatIntComma(count)} birds)",
+                        count,
+                        est.growthStage,
+                        age,
+                        null
+                    )
+                },
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 44.dp)
+                    .testTag("feed_calc_ai_growth_button")
+            ) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("AI growth", style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FishGrowthAiCard(
+    ponds: List<FishPondEntity>,
+    onEstimateFishGrowthAi: (pondName: String, species: String, fishCount: Int, currentProgressPercent: Int, currentAvgWeightGrams: Int, targetWeightGrams: Int) -> Unit
+) {
+    val colors = AgrivaTheme.colors
+    var selectedPond by remember(ponds) { mutableStateOf(ponds.firstOrNull()) }
+    var species by remember { mutableStateOf("Tilapia") }
+    var fishCountInput by remember { mutableStateOf("5200") }
+    var avgWeightInput by remember { mutableStateOf("312") }
+    var targetWeightInput by remember { mutableStateOf("450") }
+
+    AgrivaCard(
+        cornerRadius = 16.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("fish_ai_estimator_card")
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    contentDescription = null,
+                    tint = colors.info,
+                    modifier = Modifier.size(20.dp)
+                )
+                Column {
+                    Text("AI fish growth estimator", style = MaterialTheme.typography.titleMedium, color = colors.primaryText)
+                    Text("Predict harvest timeline, FCR & ration by pond", style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                }
+            }
+            StatusPill("Gemini AI", colors.infoContainer, colors.info)
+        }
+
+        if (ponds.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ponds.forEach { pond ->
+                    PillFilterChip(
+                        label = pond.name,
+                        selected = selectedPond?.id == pond.id,
+                        onClick = {
+                            selectedPond = pond
+                            species = if (pond.name.contains("Catfish", ignoreCase = true)) "Catfish" else "Tilapia"
+                            targetWeightInput = if (species == "Catfish") "850" else "450"
+                        },
+                        testTag = "fish_ai_pond_${pond.id}"
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf("Tilapia", "Catfish").forEach { sp ->
+                PillFilterChip(
+                    label = sp,
+                    selected = species == sp,
+                    onClick = {
+                        species = sp
+                        targetWeightInput = if (sp == "Catfish") "850" else "450"
+                    },
+                    testTag = "fish_ai_species_${sp.lowercase()}"
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AgrivaInputField(
+                label = "Fish stock",
+                value = fishCountInput,
+                onValueChange = { fishCountInput = it.filter(Char::isDigit).take(6) },
+                placeholder = "5200",
+                keyboardType = KeyboardType.Number,
+                testTag = "fish_ai_count_input",
+                modifier = Modifier.weight(1f)
+            )
+            AgrivaInputField(
+                label = "Avg wt (g)",
+                value = avgWeightInput,
+                onValueChange = { avgWeightInput = it.filter(Char::isDigit).take(4) },
+                placeholder = "312",
+                keyboardType = KeyboardType.Number,
+                testTag = "fish_ai_weight_input",
+                modifier = Modifier.weight(1f)
+            )
+            AgrivaInputField(
+                label = "Target (g)",
+                value = targetWeightInput,
+                onValueChange = { targetWeightInput = it.filter(Char::isDigit).take(4) },
+                placeholder = "450",
+                keyboardType = KeyboardType.Number,
+                testTag = "fish_ai_target_input",
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Button(
+            onClick = {
+                val pondName = selectedPond?.name ?: "$species Production Pond"
+                val progress = selectedPond?.progressPercent ?: 65
+                val fishCount = fishCountInput.toIntOrNull()?.coerceAtLeast(1) ?: 5200
+                val currentG = avgWeightInput.toIntOrNull()?.coerceAtLeast(1) ?: 312
+                val targetG = targetWeightInput.toIntOrNull()?.coerceAtLeast(currentG) ?: 450
+                onEstimateFishGrowthAi(pondName, species, fishCount, progress, currentG, targetG)
+            },
+            shape = RoundedCornerShape(8.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = colors.brandGreen, contentColor = Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 44.dp)
+                .testTag("fish_ai_estimate_button")
+        ) {
+            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Estimate fish growth (AI)", style = MaterialTheme.typography.labelLarge)
         }
     }
 }

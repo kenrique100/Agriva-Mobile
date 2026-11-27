@@ -28,11 +28,13 @@ import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,8 +54,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.data.config.AppSecrets
 import com.example.ui.components.AgrivaCard
 import com.example.ui.components.AgrivaMobileHeader
+import com.example.ui.components.MonoCodeText
 import com.example.ui.components.StatusPill
 import com.example.ui.state.AgrivaUiState
 import com.example.ui.theme.AgrivaTheme
@@ -148,17 +152,111 @@ fun MoreScreen(
                             color = colors.primaryText
                         )
                         Text(
-                            text = "Master user · ${session.farmName}",
+                            text = if (session.email.isNotBlank()) {
+                                "${session.farmName} · ${session.email}"
+                            } else {
+                                "Master user · ${session.farmName}"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.mutedText
                         )
                     }
                 }
                 StatusPill(
-                    text = "Active",
+                    text = "Synced",
                     containerColor = colors.successContainer,
                     contentColor = colors.success
                 )
+            }
+        }
+
+        // Connected Services & Secrets Status Card
+        val secretStatuses = remember { AppSecrets.integrationStatuses() }
+        AgrivaCard(
+            cornerRadius = 12.dp,
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("more_secrets_status_card")
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Key,
+                        contentDescription = null,
+                        tint = colors.brandGreen,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Integrations & Secrets",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.primaryText
+                    )
+                }
+                Text(
+                    text = "BuildConfig · Secrets Panel",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.mutedText
+                )
+            }
+            HorizontalDivider(color = colors.hairlineBorder)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Payments & Salary Ledger",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.primaryText
+                    )
+                    MonoCodeText("INTERNAL_LEDGER")
+                    Text(
+                        text = "All income, expenses, investments and salary receipts run internally in Agriva",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.mutedText
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                StatusPill(
+                    text = "Internal",
+                    containerColor = colors.successContainer,
+                    contentColor = colors.success
+                )
+            }
+            secretStatuses.forEach { item ->
+                HorizontalDivider(color = colors.hairlineBorder)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(item.title, style = MaterialTheme.typography.labelLarge, color = colors.primaryText)
+                        MonoCodeText(item.envKey)
+                        Text(item.purpose, style = MaterialTheme.typography.bodySmall, color = colors.mutedText)
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    StatusPill(
+                        text = if (item.isConfigured) "Configured" else "Needs secret",
+                        containerColor = if (item.isConfigured) colors.successContainer else colors.warningContainer,
+                        contentColor = if (item.isConfigured) colors.success else colors.warning
+                    )
+                }
             }
         }
 

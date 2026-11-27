@@ -1,10 +1,11 @@
 package com.example.ui.state
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.local.AgrivaDatabase
 import com.example.data.local.CropCycleEntity
+import com.example.data.local.CropCycleScheduleEntity
+import com.example.data.local.CropCycleWithDetails
+import com.example.data.local.CropVarietyEntity
 import com.example.data.local.FeedForecastEntity
 import com.example.data.local.FeedFormulationEntity
 import com.example.data.local.FeedIngredientEntity
@@ -13,20 +14,29 @@ import com.example.data.local.FeedStoreItemEntity
 import com.example.data.local.FishPondEntity
 import com.example.data.local.InvestmentEntity
 import com.example.data.local.LedgerTransactionEntity
+import com.example.data.local.LocalCropScheduleRepository
 import com.example.data.local.PayrollRecordEntity
 import com.example.data.local.PersonnelEntity
 import com.example.data.local.PoultryBatchEntity
 import com.example.data.local.PoultryHouseEntity
-import com.example.data.local.SessionPreferences
 import com.example.data.local.TaskEntity
 import com.example.data.local.UserSession
-import kotlinx.coroutines.Dispatchers
+import com.example.data.remote.AgrivaFirestoreRepository
+import com.example.data.remote.FsUserProfile
+import com.example.data.remote.GrowthAiEstimator
+import com.example.data.remote.GrowthAiState
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 enum class AppSection {
     DASHBOARD,
@@ -66,6 +76,7 @@ enum class TeamTab(val title: String, val subtitle: String, val ctaLabel: String
 
 data class AgrivaUiState(
     val isLoaded: Boolean = false,
+    val errorMessage: String? = null,
     val session: UserSession = UserSession(),
     val workspaceScope: String = "farm", // "farm" or "personal"
     val transactions: List<LedgerTransactionEntity> = emptyList(),
@@ -81,7 +92,12 @@ data class AgrivaUiState(
     val feedStoreItems: List<FeedStoreItemEntity> = emptyList(),
     val personnel: List<PersonnelEntity> = emptyList(),
     val tasks: List<TaskEntity> = emptyList(),
-    val payrollRecords: List<PayrollRecordEntity> = emptyList()
+    val payrollRecords: List<PayrollRecordEntity> = emptyList(),
+    val feedEstimate: PoultryFeedEstimate = PoultryFeedCalculator.calculate(1840, PoultryGrowthStage.GROWER, 7),
+    val growthAiState: GrowthAiState = GrowthAiState.Idle,
+    val cropSchedules: List<CropCycleWithDetails> = emptyList(),
+    val cropVarieties: List<CropVarietyEntity> = emptyList(),
+    val totalExpectedCropYieldKg: Double = 0.0
 ) {
     // Seeded baselines ensure Stitch metrics match at launch and increment live when records are added
     val totalIncomeXaf: Long
@@ -172,61 +188,149 @@ private data class FeedingModuleBundle(
     val storeItems: List<FeedStoreItemEntity>
 )
 
-class AgrivaViewModel(application: Application) : AndroidViewModel(application) {
-    private val db = AgrivaDatabase.getInstance(application)
-    private val dao = db.dao()
-    private val sessionPrefs = SessionPreferences(application)
+private data class CoreLedgerBundle(
+    val profile: FsUserProfile?,
+    val scope: String,
+    val error: String?,
+    val transactions: List<LedgerTransactionEntity>,
+    val investments: List<InvestmentEntity>
+)
+
+private data class PoultryFeedCalcInput(
+    val birdCount: Int = 1840,
+    val stage: PoultryGrowthStage = PoultryGrowthStage.GROWER,
+    val daysHorizon: Int = 7
+)
+
+private data class LocalCropModuleBundle(
+    val schedules: List<CropCycleWithDetails> = emptyList(),
+    val varieties: List<CropVarietyEntity> = emptyList(),
+    val totalPendingYieldKg: Double = 0.0
+)
+
+private data class CalcAiCropBundle(
+    val feedEstimate: PoultryFeedEstimate,
+    val growthAiState: GrowthAiState,
+    val cropBundle: LocalCropModuleBundle
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AgrivaViewModel(
+    private val repository: AgrivaFirestoreRepository,
+    private val currentUserId: String,
+    private val initialDisplayName: String,
+    private val initialEmail: String,
+    private val initialFarmName: String = "Mfou Integrated Farm",
+    private val initialCurrency: String = "XAF",
+    private val applyPendingSetup: Boolean = false,
+    private val onPendingSetupConsumed: () -> Unit = {},
+    private val growthEstimator: GrowthAiEstimator = GrowthAiEstimator(),
+    private val localCropRepository: LocalCropScheduleRepository? = null
+) : ViewModel() {
+
     private val scopeFlow = MutableStateFlow("farm")
+    private val errorFlow = MutableStateFlow<String?>(null)
+    private val retryTrigger = MutableStateFlow(0)
+    private val feedCalcInputFlow = MutableStateFlow(PoultryFeedCalcInput())
+    private val growthAiStateFlow = MutableStateFlow<GrowthAiState>(GrowthAiState.Idle)
 
-    private val farmFlow = combine(
-        dao.observePoultryHouses(),
-        dao.observePoultryBatches(),
-        dao.observeCropCycles(),
-        dao.observeFishPonds()
-    ) { houses, batches, crops, ponds ->
-        FarmModuleBundle(houses, batches, crops, ponds)
+    private val farmFlow = retryTrigger.flatMapLatest {
+        combine(
+            repository.observePoultryHouses(currentUserId),
+            repository.observePoultryBatches(currentUserId),
+            repository.observeCropCycles(currentUserId),
+            repository.observeFishPonds(currentUserId)
+        ) { houses, batches, crops, ponds ->
+            FarmModuleBundle(houses, batches, crops, ponds)
+        }
     }
 
-    private val feedingFlow = combine(
-        dao.observeFeedIngredients(),
-        dao.observeFeedFormulations(),
-        dao.observeFeedProductions(),
-        dao.observeFeedForecasts(),
-        dao.observeFeedStoreItems()
-    ) { ingredients, formulations, productions, forecasts, storeItems ->
-        FeedingModuleBundle(ingredients, formulations, productions, forecasts, storeItems)
+    private val feedingFlow = retryTrigger.flatMapLatest {
+        combine(
+            repository.observeFeedIngredients(currentUserId),
+            repository.observeFeedFormulations(currentUserId),
+            repository.observeFeedProductions(currentUserId),
+            repository.observeFeedForecasts(currentUserId),
+            repository.observeFeedStoreItems(currentUserId)
+        ) { ingredients, formulations, productions, forecasts, storeItems ->
+            FeedingModuleBundle(ingredients, formulations, productions, forecasts, storeItems)
+        }
     }
 
-    private val coreLedgerFlow = combine(
-        sessionPrefs.sessionFlow,
-        scopeFlow,
-        dao.observeTransactions(),
-        dao.observeInvestments()
-    ) { session, scope, txs, invs ->
-        Triple(session to scope, txs, invs)
+    private val coreLedgerFlow = retryTrigger.flatMapLatest {
+        combine(
+            repository.observeUserProfile(currentUserId),
+            scopeFlow,
+            errorFlow,
+            repository.observeTransactions(currentUserId),
+            repository.observeInvestments(currentUserId)
+        ) { profile, scope, err, txs, invs ->
+            CoreLedgerBundle(profile, scope, err, txs, invs)
+        }
     }
 
-    private val teamFlow = combine(
-        dao.observePersonnel(),
-        dao.observeTasks(),
-        dao.observePayrollRecords()
-    ) { personnel, tasks, payroll ->
-        Triple(personnel, tasks, payroll)
+    private val teamFlow = retryTrigger.flatMapLatest {
+        combine(
+            repository.observePersonnel(currentUserId),
+            repository.observeTasks(currentUserId),
+            repository.observePayroll(currentUserId)
+        ) { personnel, tasks, payroll ->
+            Triple(personnel, tasks, payroll)
+        }
+    }
+
+    private val localCropFlow = if (localCropRepository != null) {
+        combine(
+            localCropRepository.cropCycleDetails,
+            localCropRepository.cropVarieties,
+            localCropRepository.totalPendingExpectedYieldKg
+        ) { schedules, varieties, totalKg ->
+            LocalCropModuleBundle(schedules, varieties, totalKg)
+        }
+    } else {
+        flowOf(LocalCropModuleBundle())
+    }
+
+    private val calculatorAndAiFlow = combine(
+        feedCalcInputFlow,
+        growthAiStateFlow,
+        localCropFlow
+    ) { calcInput, aiState, cropBundle ->
+        CalcAiCropBundle(
+            feedEstimate = PoultryFeedCalculator.calculate(
+                birdCount = calcInput.birdCount,
+                growthStage = calcInput.stage,
+                daysHorizon = calcInput.daysHorizon
+            ),
+            growthAiState = aiState,
+            cropBundle = cropBundle
+        )
     }
 
     val uiState: StateFlow<AgrivaUiState> = combine(
         coreLedgerFlow,
         farmFlow,
         feedingFlow,
-        teamFlow
-    ) { ledgerTriple, farm, feeding, team ->
-        val (sessionAndScope, txs, invs) = ledgerTriple
+        teamFlow,
+        calculatorAndAiFlow
+    ) { core, farm, feeding, team, calcAndAi ->
+        val profile = core.profile
+        val session = UserSession(
+            isSignedIn = true,
+            fullName = profile?.fullName?.ifBlank { null } ?: initialDisplayName.ifBlank { "Kenrique Anyere" },
+            username = (profile?.email ?: initialEmail).substringBefore("@").ifBlank { "agriva" },
+            email = profile?.email?.ifBlank { null } ?: initialEmail,
+            farmName = profile?.farmName?.ifBlank { null } ?: initialFarmName,
+            currency = profile?.currency?.ifBlank { null } ?: initialCurrency,
+            notifyHelpReady = profile?.notifyHelpReady ?: false
+        )
         AgrivaUiState(
             isLoaded = true,
-            session = sessionAndScope.first,
-            workspaceScope = sessionAndScope.second,
-            transactions = txs,
-            investments = invs,
+            errorMessage = core.error,
+            session = session,
+            workspaceScope = core.scope,
+            transactions = core.transactions,
+            investments = core.investments,
             poultryHouses = farm.houses,
             poultryBatches = farm.batches,
             cropCycles = farm.crops,
@@ -238,56 +342,94 @@ class AgrivaViewModel(application: Application) : AndroidViewModel(application) 
             feedStoreItems = feeding.storeItems,
             personnel = team.first,
             tasks = team.second,
-            payrollRecords = team.third
+            payrollRecords = team.third,
+            feedEstimate = calcAndAi.feedEstimate,
+            growthAiState = calcAndAi.growthAiState,
+            cropSchedules = calcAndAi.cropBundle.schedules,
+            cropVarieties = calcAndAi.cropBundle.varieties,
+            totalExpectedCropYieldKg = calcAndAi.cropBundle.totalPendingYieldKg
+        )
+    }.catch { e ->
+        if (e is CancellationException) throw e
+        val msg = e.localizedMessage ?: "Unable to sync cloud workspace."
+        errorFlow.value = msg
+        emit(
+            AgrivaUiState(
+                isLoaded = true,
+                errorMessage = msg,
+                session = UserSession(
+                    isSignedIn = true,
+                    fullName = initialDisplayName.ifBlank { "Kenrique Anyere" },
+                    email = initialEmail,
+                    farmName = initialFarmName,
+                    currency = initialCurrency
+                )
+            )
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        initialValue = AgrivaUiState()
+        initialValue = AgrivaUiState(
+            isLoaded = false,
+            session = UserSession(
+                isSignedIn = true,
+                fullName = initialDisplayName.ifBlank { "Kenrique Anyere" },
+                email = initialEmail,
+                farmName = initialFarmName,
+                currency = initialCurrency
+            )
+        )
     )
 
     init {
-        viewModelScope.launch(Dispatchers.IO) {
-            AgrivaDatabase.ensureSeeded(db)
+        seedWorkspace(overrideSettings = applyPendingSetup)
+        viewModelScope.launch {
+            localCropRepository?.ensureSeeded()
         }
+    }
+
+    private fun seedWorkspace(overrideSettings: Boolean) {
+        viewModelScope.launch {
+            val result = repository.ensureUserWorkspaceSeeded(
+                fullName = initialDisplayName,
+                email = initialEmail,
+                farmName = initialFarmName,
+                currency = initialCurrency,
+                overrideFarmSettings = overrideSettings
+            )
+            if (result.isSuccess && overrideSettings) {
+                onPendingSetupConsumed()
+            }
+            result.onFailure { e ->
+                errorFlow.value = e.localizedMessage ?: "Failed to initialize farm workspace."
+            }
+        }
+    }
+
+    fun clearError() {
+        errorFlow.value = null
+    }
+
+    fun retrySync() {
+        errorFlow.value = null
+        retryTrigger.value += 1
+        seedWorkspace(overrideSettings = false)
     }
 
     fun setWorkspaceScope(scope: String) {
         scopeFlow.value = scope
     }
 
-    fun signIn(identifier: String, onDone: () -> Unit = {}) {
+    private fun launchWrite(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
-            sessionPrefs.signIn(identifier)
-            onDone()
-        }
-    }
-
-    fun createAccount(
-        fullName: String,
-        username: String,
-        email: String,
-        farmName: String,
-        currency: String,
-        onDone: () -> Unit = {}
-    ) {
-        viewModelScope.launch {
-            sessionPrefs.createAccount(fullName, username, email, farmName, currency)
-            onDone()
-        }
-    }
-
-    fun signOut(onDone: () -> Unit = {}) {
-        viewModelScope.launch {
-            sessionPrefs.signOut()
-            onDone()
+            block().onFailure { e ->
+                errorFlow.value = e.localizedMessage ?: "Cloud save failed. Please try again."
+            }
         }
     }
 
     fun markHelpNotifyRequested() {
-        viewModelScope.launch {
-            sessionPrefs.markHelpNotifyRequested()
-        }
+        launchWrite { repository.markHelpNotifyRequested() }
     }
 
     fun addTransaction(
@@ -304,264 +446,105 @@ class AgrivaViewModel(application: Application) : AndroidViewModel(application) 
         val tag = categoryTag ?: if (kind == "income") "Farm sales" else "Farm inputs"
         val group = categoryGroup ?: if (kind == "income") "bird" else "inputs"
 
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertTransaction(
-                LedgerTransactionEntity(
-                    refCode = ref,
-                    kind = kind,
-                    title = description.trim(),
-                    subtitle = "Today · $userSig",
-                    categoryTag = tag,
-                    categoryGroup = group,
-                    amountXaf = amountXaf.coerceAtLeast(1L),
-                    status = "Posted",
-                    createdOrder = nextNum.toLong()
-                )
+        launchWrite {
+            repository.addTransaction(
+                refCode = ref,
+                kind = kind,
+                title = description,
+                subtitle = "Today · $userSig",
+                categoryTag = tag,
+                categoryGroup = group,
+                amountXaf = amountXaf.coerceAtLeast(1L),
+                createdOrder = nextNum.toLong()
             )
         }
     }
 
     fun toggleTransactionStatus(tx: LedgerTransactionEntity) {
-        val nextStatus = if (tx.status == "Posted") "Draft" else "Posted"
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateTransactionStatus(tx.id, nextStatus)
-        }
+        launchWrite { repository.toggleTransactionStatus(tx) }
     }
 
     fun addInvestment(title: String, investor: String, capitalXaf: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertInvestment(
-                InvestmentEntity(
-                    title = title.trim(),
-                    investor = investor.trim(),
-                    capitalXaf = capitalXaf.coerceAtLeast(1000L),
-                    spentPercent = 0,
-                    status = "Active",
-                    accentTone = "green"
-                )
-            )
-        }
+        launchWrite { repository.addInvestment(title, investor, capitalXaf) }
     }
 
     fun logInvestmentSpend(inv: InvestmentEntity, deltaPercent: Int = 10) {
-        val next = (inv.spentPercent + deltaPercent).coerceIn(0, 100)
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateInvestmentSpent(inv.id, next)
-        }
+        launchWrite { repository.logInvestmentSpend(inv, deltaPercent) }
     }
 
     fun addPoultryHouse(name: String, blockMeta: String, species: String, capacity: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertPoultryHouse(
-                com.example.data.local.PoultryHouseEntity(
-                    name = name.trim(),
-                    blockMeta = "$blockMeta · capacity $capacity",
-                    birdsCount = 0,
-                    batchesCount = 0,
-                    species = species.trim(),
-                    occupancyPercent = 0,
-                    status = "Active",
-                    accentTone = "green"
-                )
-            )
-        }
+        launchWrite { repository.addPoultryHouse(name, blockMeta, species, capacity) }
     }
 
     fun addPoultryBatch(code: String, speciesAndHouse: String, birdCount: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertPoultryBatch(
-                PoultryBatchEntity(
-                    code = code.trim(),
-                    speciesAndHouse = speciesAndHouse.trim(),
-                    liveBirds = birdCount,
-                    initialBirds = birdCount,
-                    status = "Active"
-                )
-            )
-        }
+        launchWrite { repository.addPoultryBatch(code, speciesAndHouse, birdCount) }
     }
 
     fun logPoultryMortality(batch: PoultryBatchEntity, count: Int) {
-        val nextLive = (batch.liveBirds - count.coerceAtLeast(0)).coerceAtLeast(0)
-        val nextStatus = if (nextLive == 0) "Completed" else batch.status
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updatePoultryBatch(batch.id, nextLive, nextStatus)
-        }
+        launchWrite { repository.logPoultryMortality(batch, count) }
     }
 
     fun addCropCycle(title: String, datesMeta: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertCropCycle(
-                CropCycleEntity(
-                    title = title.trim(),
-                    datesMeta = datesMeta.trim(),
-                    detailMeta = "$datesMeta · ${uiState.value.session.fullName}",
-                    progressPercent = 8,
-                    status = "Planted",
-                    accentTone = "blue"
-                )
-            )
-        }
+        val manager = uiState.value.session.fullName
+        launchWrite { repository.addCropCycle(title, datesMeta, manager) }
     }
 
     fun advanceCropProgress(crop: CropCycleEntity) {
-        val next = (crop.progressPercent + 10).coerceAtMost(100)
-        val nextStatus = if (next >= 25) "Growing" else "Planted"
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateCropProgress(crop.id, next, nextStatus)
-        }
+        launchWrite { repository.advanceCropProgress(crop) }
     }
 
     fun addFishPond(name: String, siteMeta: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFishPond(
-                FishPondEntity(
-                    name = name.trim(),
-                    siteMeta = siteMeta.trim(),
-                    targetLabel = "To target weight (450 g)",
-                    progressPercent = 12,
-                    status = "Active"
-                )
-            )
-        }
+        launchWrite { repository.addFishPond(name, siteMeta) }
     }
 
     fun logPondGrowthSample(pond: FishPondEntity) {
-        val next = (pond.progressPercent + 8).coerceAtMost(100)
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updatePondProgress(pond.id, next)
-        }
+        launchWrite { repository.logPondGrowthSample(pond) }
     }
 
     fun addFeedIngredient(name: String, supplier: String, priceXaf: Long, stockKg: Int) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFeedIngredient(
-                FeedIngredientEntity(
-                    name = name.trim(),
-                    supplier = supplier.trim(),
-                    priceXaf = priceXaf,
-                    stockKg = stockKg,
-                    isLowStock = stockKg < 50
-                )
-            )
-        }
+        launchWrite { repository.addFeedIngredient(name, supplier, priceXaf, stockKg) }
     }
 
     fun restockIngredient(ingredient: FeedIngredientEntity, addKg: Int = 50) {
-        val nextStock = ingredient.stockKg + addKg
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateFeedIngredientStock(ingredient.id, nextStock, nextStock < 50)
-        }
+        launchWrite { repository.restockIngredient(ingredient, addKg) }
     }
 
     fun addFeedFormulation(name: String, meta: String, costXaf: Long) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFeedFormulation(
-                FeedFormulationEntity(
-                    name = name.trim(),
-                    meta = meta.trim(),
-                    costXaf = costXaf,
-                    modeTag = "Manual"
-                )
-            )
-        }
+        launchWrite { repository.addFeedFormulation(name, meta, costXaf) }
     }
 
     fun addFeedProduction(name: String, quantityKg: Int, costXaf: Long) {
         val sig = uiState.value.session.shortSignature
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFeedProduction(
-                FeedProductionEntity(
-                    name = name.trim(),
-                    dateAndUser = "Today · $sig",
-                    quantityKg = quantityKg.coerceAtLeast(1),
-                    costXaf = costXaf.coerceAtLeast(1000L)
-                )
-            )
-        }
+        launchWrite { repository.addFeedProduction(name, "Today · $sig", quantityKg, costXaf) }
     }
 
     fun addFeedForecast(unitName: String, demandMeta: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFeedForecast(
-                FeedForecastEntity(
-                    unitName = unitName.trim(),
-                    speciesTag = "New",
-                    demandMeta = demandMeta.trim(),
-                    progressPercent = 25,
-                    accentTone = "green"
-                )
-            )
-        }
+        launchWrite { repository.addFeedForecast(unitName, demandMeta) }
     }
 
     fun addFeedStoreItem(productName: String, stockMeta: String) {
-        val isLow = stockMeta.contains("low", ignoreCase = true) || stockMeta.contains("20%", ignoreCase = true)
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertFeedStoreItem(
-                FeedStoreItemEntity(
-                    productName = productName.trim(),
-                    stockMeta = stockMeta.trim(),
-                    status = if (isLow) "Low" else "In stock"
-                )
-            )
-        }
+        launchWrite { repository.addFeedStoreItem(productName, stockMeta) }
     }
 
     fun toggleFeedStoreStatus(item: FeedStoreItemEntity) {
-        val next = if (item.status == "Low") "In stock" else "Low"
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateFeedStoreStatus(item.id, next)
-        }
+        launchWrite { repository.toggleFeedStoreStatus(item) }
     }
 
     fun addPersonnel(name: String, department: String, email: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertPersonnel(
-                PersonnelEntity(
-                    name = name.trim(),
-                    department = department.trim(),
-                    email = email.trim(),
-                    hoursWorked = 120,
-                    targetHours = 160,
-                    productivityPercent = 75,
-                    status = "Active",
-                    accentTone = "green"
-                )
-            )
-        }
+        launchWrite { repository.addPersonnel(name, department, email) }
     }
 
     fun updatePersonnel(member: PersonnelEntity, status: String, addHours: Int = 0) {
-        val nextHours = (member.hoursWorked + addHours).coerceAtLeast(0)
-        val nextProd = if (status == "Active") {
-            ((nextHours * 100) / member.targetHours.coerceAtLeast(1)).coerceIn(0, 100)
-        } else {
-            null
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updatePersonnel(member.id, status, nextHours, nextProd)
-        }
+        launchWrite { repository.updatePersonnel(member, status, addHours) }
     }
 
     fun addPayroll(employeeName: String, amountXaf: Long) {
         val nextCode = "SAL-2026-11${10 + uiState.value.payrollRecords.size}"
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertPayrollRecord(
-                PayrollRecordEntity(
-                    employeeName = employeeName.trim(),
-                    refCode = nextCode,
-                    amountXaf = amountXaf.coerceAtLeast(1000L),
-                    status = "Processed"
-                )
-            )
-        }
+        launchWrite { repository.addPayroll(employeeName, nextCode, amountXaf) }
     }
 
     fun retryPayroll(record: PayrollRecordEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updatePayrollStatus(record.id, "Processed")
-        }
+        launchWrite { repository.retryPayroll(record) }
     }
 
     fun addTask(
@@ -571,68 +554,176 @@ class AgrivaViewModel(application: Application) : AndroidViewModel(application) 
         deadlineLabel: String,
         targetHours: Int
     ) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertTask(
-                TaskEntity(
-                    title = title.trim(),
-                    assignee = assignee.trim(),
-                    department = department.trim(),
-                    deadlineLabel = deadlineLabel.trim(),
-                    loggedHours = 0f,
-                    targetHours = targetHours.coerceAtLeast(1),
-                    validated = false,
-                    status = "Pending",
-                    isMine = true,
-                    isOverdue = false
-                )
-            )
-        }
+        launchWrite { repository.addTask(title, assignee, department, deadlineLabel, targetHours) }
     }
 
     fun updateTask(task: TaskEntity, status: String, addHours: Float, validated: Boolean) {
-        val nextHours = (task.loggedHours + addHours).coerceAtLeast(0f)
-        val nextOverdue = if (status == "Completed") false else task.isOverdue
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.updateTask(
-                id = task.id,
-                loggedHours = nextHours,
-                status = status,
-                validated = validated,
-                isOverdue = nextOverdue
+        launchWrite { repository.updateTask(task, status, addHours, validated) }
+    }
+
+    fun bulkUploadSampleTasks() {
+        launchWrite { repository.bulkUploadSampleTasks() }
+    }
+
+    fun calculatePoultryFeedRequirement(
+        birdCount: Int,
+        stage: PoultryGrowthStage,
+        daysHorizon: Int = 7
+    ): PoultryFeedEstimate = PoultryFeedCalculator.calculate(birdCount, stage, daysHorizon)
+
+    fun updatePoultryFeedCalculator(
+        birdCount: Int,
+        stage: PoultryGrowthStage,
+        daysHorizon: Int = 7
+    ) {
+        feedCalcInputFlow.value = PoultryFeedCalcInput(
+            birdCount = birdCount.coerceAtLeast(0),
+            stage = stage,
+            daysHorizon = daysHorizon.coerceIn(1, 365)
+        )
+    }
+
+    fun saveCalculatorEstimateToForecast(unitLabel: String) {
+        val est = uiState.value.feedEstimate
+        val totalKgFormatted = String.format(Locale.US, "%.1f", est.horizonFeedKg)
+        val demandMeta = "${formatIntComma(est.birdCount)} birds · ${est.growthStage.shortLabel} · $totalKgFormatted kg (${est.bags50Kg} × 50 kg bags) · ${est.daysHorizon} d"
+        launchWrite { repository.addFeedForecast(unitLabel, demandMeta) }
+    }
+
+    fun estimatePoultryGrowthWithAi(
+        batchOrFlockLabel: String,
+        birdCount: Int,
+        stage: PoultryGrowthStage,
+        ageDays: Int,
+        observedAvgWeightGrams: Int? = null
+    ) {
+        val safeBirds = birdCount.coerceAtLeast(1)
+        val safeAge = ageDays.coerceAtLeast(1)
+        growthAiStateFlow.value = GrowthAiState.Loading("Poultry", batchOrFlockLabel)
+        viewModelScope.launch {
+            try {
+                val estimate = growthEstimator.estimatePoultryGrowth(
+                    batchOrFlockLabel = batchOrFlockLabel,
+                    birdCount = safeBirds,
+                    growthStage = stage,
+                    ageDays = safeAge,
+                    observedAvgWeightGrams = observedAvgWeightGrams
+                )
+                growthAiStateFlow.value = GrowthAiState.Success(
+                    speciesCategory = "Poultry",
+                    subjectLabel = batchOrFlockLabel,
+                    estimate = estimate
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                growthAiStateFlow.value = GrowthAiState.Error(
+                    e.localizedMessage ?: "Unable to estimate poultry growth right now."
+                )
+            }
+        }
+    }
+
+    fun estimateFishGrowthWithAi(
+        pondName: String,
+        species: String,
+        fishCount: Int,
+        currentProgressPercent: Int,
+        currentAvgWeightGrams: Int,
+        targetWeightGrams: Int
+    ) {
+        val safeFish = fishCount.coerceAtLeast(1)
+        val safeCurrentWeight = currentAvgWeightGrams.coerceAtLeast(1)
+        val safeTargetWeight = targetWeightGrams.coerceAtLeast(safeCurrentWeight)
+        growthAiStateFlow.value = GrowthAiState.Loading("Fishery", pondName)
+        viewModelScope.launch {
+            try {
+                val estimate = growthEstimator.estimateFishGrowth(
+                    pondName = pondName,
+                    species = species,
+                    fishCount = safeFish,
+                    currentProgressPercent = currentProgressPercent.coerceIn(0, 100),
+                    currentAvgWeightGrams = safeCurrentWeight,
+                    targetWeightGrams = safeTargetWeight
+                )
+                growthAiStateFlow.value = GrowthAiState.Success(
+                    speciesCategory = "Fishery",
+                    subjectLabel = pondName,
+                    estimate = estimate
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                growthAiStateFlow.value = GrowthAiState.Error(
+                    e.localizedMessage ?: "Unable to estimate fish growth right now."
+                )
+            }
+        }
+    }
+
+    fun clearGrowthAiState() {
+        growthAiStateFlow.value = GrowthAiState.Idle
+    }
+
+    fun addCropSchedule(
+        varietyId: Long,
+        fieldName: String,
+        areaHectares: Double,
+        plantingDateIso: String,
+        expectedHarvestDateIso: String,
+        expectedYieldKg: Double,
+        notes: String = ""
+    ) {
+        val repo = localCropRepository ?: return
+        viewModelScope.launch {
+            repo.createCropCycleSchedule(
+                varietyId = varietyId,
+                fieldName = fieldName,
+                areaHectares = areaHectares,
+                plantingDateIso = plantingDateIso,
+                expectedHarvestDateIso = expectedHarvestDateIso,
+                expectedYieldKg = expectedYieldKg,
+                notes = notes
             )
         }
     }
 
-    fun bulkUploadSampleTasks() {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.insertTasks(
-                listOf(
-                    TaskEntity(
-                        title = "Check brooder heaters – House B",
-                        assignee = "Mary Ndzi",
-                        department = "Poultry",
-                        deadlineLabel = "27 Nov",
-                        loggedHours = 1.0f,
-                        targetHours = 2,
-                        validated = false,
-                        status = "In progress",
-                        isMine = true,
-                        isOverdue = false
-                    ),
-                    TaskEntity(
-                        title = "Sample pH & oxygen – Pond 2",
-                        assignee = "Aisha Bello",
-                        department = "Fishery",
-                        deadlineLabel = "27 Nov",
-                        loggedHours = 0.0f,
-                        targetHours = 2,
-                        validated = false,
-                        status = "Pending",
-                        isMine = false,
-                        isOverdue = false
-                    )
-                )
+    fun logCropYieldProjection(
+        schedule: CropCycleScheduleEntity,
+        projectedYieldKg: Double,
+        progressPercent: Int,
+        note: String
+    ) {
+        val repo = localCropRepository ?: return
+        viewModelScope.launch {
+            repo.logYieldProjection(
+                cycle = schedule,
+                projectedYieldKg = projectedYieldKg,
+                progressPercent = progressPercent,
+                note = note
             )
+        }
+    }
+
+    fun recordCropActualHarvest(
+        cycleId: Long,
+        actualHarvestDateIso: String,
+        actualYieldKg: Double
+    ) {
+        val repo = localCropRepository ?: return
+        viewModelScope.launch {
+            repo.recordActualHarvest(
+                cycleId = cycleId,
+                actualHarvestDateIso = actualHarvestDateIso,
+                actualYieldKg = actualYieldKg
+            )
+        }
+    }
+
+    fun deleteCropSchedule(cycleId: Long) {
+        val repo = localCropRepository ?: return
+        viewModelScope.launch {
+            repo.deleteCropCycle(cycleId)
         }
     }
 }
